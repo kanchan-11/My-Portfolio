@@ -111,6 +111,24 @@ export default function Studio() {
               anyway.
             </p>
           </div>
+
+          {/* The one link on the page that goes somewhere else: the same symmetry the
+              cursor hints at, given a whole canvas and a download button. */}
+          <div
+            data-reveal
+            className="mt-10 rounded-lg border border-paper-edge bg-paper/70 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6"
+          >
+            <div>
+              <p className="eyebrow">Try it — Mandala studio</p>
+              <p className="mt-2 text-ink-soft text-pretty">
+                Draw one wedge; the symmetry draws the rest. Set the fold count, pick a
+                nib, then take the PNG home.
+              </p>
+            </div>
+            <a href="#/draw" className="btn btn-solid mt-5 shrink-0 sm:mt-0">
+              Open the studio
+            </a>
+          </div>
         </div>
       </Reveal>
     </section>

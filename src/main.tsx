@@ -9,7 +9,7 @@ import { SplitText } from 'gsap/SplitText'
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
 import { CustomEase } from 'gsap/CustomEase'
 import './index.css'
-import App from './App.tsx'
+import Root from './Root.tsx'
 
 // Registered once here so no component has to care whether a plugin is ready.
 // ScrollTrigger is registered before ScrollSmoother because the smoother is built
@@ -37,6 +37,6 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 )

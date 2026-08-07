@@ -111,8 +111,12 @@ export default function App() {
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
 
     const hash = link.getAttribute('href')!
+    // Only plain #id anchors are ours. Route hashes like #/draw must reach the router,
+    // and they are not valid CSS selectors — querySelector would throw on them.
+    if (!/^#[A-Za-z][\w-]*$/.test(hash)) return
+
     const target = document.querySelector<HTMLElement>(hash)
-    if (hash === '#' || !target) return
+    if (!target) return
 
     event.preventDefault()
     scrollToTarget(target)
@@ -151,7 +155,17 @@ export default function App() {
             Kanchan <span className="hidden italic text-vermillion sm:inline">Agarwal</span>
           </a>
 
-          <ul className="flex min-w-0 gap-5 overflow-x-auto font-mono text-xs tracking-wider [scrollbar-width:none] uppercase">
+          <ul className="flex min-w-0 items-center gap-5 overflow-x-auto font-mono text-xs tracking-wider [scrollbar-width:none] uppercase">
+            {/* Route link, not a section — it leaves the page, so it sits apart from
+                the scroll-spy list and says so with the accent colour. */}
+            <li>
+              <a
+                href="#/draw"
+                className="whitespace-nowrap rounded-full border border-vermillion px-3 py-1 text-vermillion transition-colors duration-200 hover:bg-vermillion hover:text-paper"
+              >
+                Draw
+              </a>
+            </li>
             {sections.map((section) => (
               <li key={section.id}>
                 <a
