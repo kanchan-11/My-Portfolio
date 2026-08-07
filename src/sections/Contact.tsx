@@ -1,0 +1,52 @@
+import Reveal from '../components/Reveal'
+import { profile, links } from '../data'
+
+export default function Contact() {
+  return (
+    <section id="contact" className="px-6 py-32 sm:px-10 lg:px-16">
+      <Reveal className="mx-auto max-w-6xl" stagger={0.07}>
+        <p data-reveal className="eyebrow">
+          05 — Contact
+        </p>
+
+        <h2
+          data-reveal
+          className="display-lg mt-6 max-w-3xl text-[clamp(2.5rem,7vw,5rem)] text-balance"
+        >
+          Open to backend and full-stack roles.{' '}
+          <span className="italic text-vermillion">Say hello.</span>
+        </h2>
+
+        <div data-reveal className="mt-12 flex flex-wrap gap-3">
+          <a href={`mailto:${profile.email}`} className="btn btn-solid">
+            {profile.email}
+          </a>
+          <a href={`tel:${profile.phone.replace(/\s/g, '')}`} className="btn btn-outline">
+            {profile.phone}
+          </a>
+        </div>
+
+        <ul data-reveal className="mt-16 flex flex-wrap gap-x-8 gap-y-3">
+          {links.map((link) => (
+            <li key={link.label}>
+              <a
+                href={link.href}
+                target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                rel="noreferrer"
+                className="group inline-flex items-baseline gap-1.5 font-mono text-sm tracking-wide text-ink-soft transition-colors duration-200 hover:text-vermillion"
+              >
+                {link.label}
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                >
+                  ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Reveal>
+    </section>
+  )
+}
