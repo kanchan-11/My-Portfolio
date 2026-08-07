@@ -1,16 +1,50 @@
+import { useRef } from 'react'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import Reveal from '../components/Reveal'
 import { profile, links } from '../data'
 
 export default function Contact() {
+  const root = useRef<HTMLElement>(null)
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // Last line of the page, so it arrives rather than merely appearing: the
+        // headline settles into place across the run-in to the footer.
+        gsap.fromTo(
+          '[data-close]',
+          { yPercent: 18, scale: 0.97 },
+          {
+            yPercent: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root.current,
+              start: 'top bottom',
+              end: 'center center',
+              scrub: 0.6,
+            },
+          },
+        )
+      })
+
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+
   return (
-    <section id="contact" className="px-6 py-32 sm:px-10 lg:px-16">
+    <section ref={root} id="contact" className="px-6 py-32 sm:px-10 lg:px-16">
       <Reveal className="mx-auto max-w-6xl" stagger={0.07}>
         <p data-reveal className="eyebrow">
           05 — Contact
         </p>
 
         <h2
-          data-reveal
+          data-close
           className="display-lg mt-6 max-w-3xl text-[clamp(2.5rem,7vw,5rem)] text-balance"
         >
           Open to backend and full-stack roles.{' '}

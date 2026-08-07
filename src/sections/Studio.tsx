@@ -11,7 +11,7 @@ export default function Studio() {
       const mm = gsap.matchMedia()
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // The drawing uncovers itself top-to-bottom, the direction it was inked.
+        // The drawing uncovers itself top to bottom, the direction it was inked.
         gsap.fromTo(
           '[data-ink-reveal]',
           { clipPath: 'inset(0% 0% 100% 0%)' },
@@ -23,17 +23,28 @@ export default function Studio() {
           },
         )
 
-        // A touch of parallax so the photo drifts against the copy beside it.
-        gsap.to('[data-ink-parallax]', {
-          yPercent: -8,
+        // Photo drifts against the copy beside it, and the image inside drifts against
+        // its own frame — two speeds, so the crop feels like a window onto the page.
+        gsap.to('[data-ink-frame]', {
+          yPercent: -9,
           ease: 'none',
-          scrollTrigger: {
-            trigger: root.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.5,
-          },
+          scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
         })
+
+        gsap.fromTo(
+          '[data-ink-photo]',
+          { yPercent: -5 },
+          {
+            yPercent: 5,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          },
+        )
       })
 
       return () => mm.revert()
@@ -44,12 +55,13 @@ export default function Studio() {
   return (
     <section ref={root} id="studio" className="bg-paper-deep/60 px-6 py-28 sm:px-10 lg:px-16">
       <Reveal className="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-[0.9fr_1.1fr]">
-        <div data-ink-parallax className="relative">
+        <div data-ink-frame className="relative">
           <div
             data-ink-reveal
             className="overflow-hidden rounded-sm shadow-[0_30px_60px_-25px_rgba(22,19,15,0.45)]"
           >
             <img
+              data-ink-photo
               src="/mandala-art.jpeg"
               alt="A hand-drawn mandala in black ink with red centres, filling a sketchbook page, with beaded strands hanging from the lower rim."
               width={960}

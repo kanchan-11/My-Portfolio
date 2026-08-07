@@ -1,6 +1,7 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Hero from './sections/Hero'
 import Work from './sections/Work'
 import Projects from './sections/Projects'
@@ -11,23 +12,48 @@ import { profile, sections } from './data'
 
 export default function App() {
   const root = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState<string | null>(null)
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
 
-      // Reading-progress hairline. Linear, because it maps 1:1 to scroll position —
-      // any easing here would make it lie about where you are.
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // Reading-progress hairline. Linear, because it maps 1:1 to scroll position —
+        // any easing here would make it lie about where you are.
         gsap.fromTo(
           '[data-progress]',
           { scaleX: 0 },
           {
             scaleX: 1,
             ease: 'none',
-            scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.3 },
+            scrollTrigger: {
+              trigger: document.documentElement,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 0.3,
+            },
           },
         )
+      })
+
+      // Not inside matchMedia: knowing which section you are in is wayfinding, not
+      // decoration, so it stays on when motion is turned down.
+      sections.forEach((section) => {
+        const el = document.getElementById(section.id)
+        if (!el) return
+
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 45%',
+          end: 'bottom 45%',
+          // A section only clears itself if it is still the one showing, so the
+          // order two neighbours toggle in on the same scroll event cannot matter.
+          onToggle: (self) =>
+            setActive((current) =>
+              self.isActive ? section.id : current === section.id ? null : current,
+            ),
+        })
       })
 
       return () => mm.revert()
@@ -60,7 +86,10 @@ export default function App() {
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
-                  className="whitespace-nowrap text-ink-soft transition-colors duration-200 hover:text-vermillion"
+                  aria-current={active === section.id ? 'true' : undefined}
+                  className={`whitespace-nowrap transition-colors duration-200 hover:text-vermillion ${
+                    active === section.id ? 'text-vermillion' : 'text-ink-soft'
+                  }`}
                 >
                   {section.label}
                 </a>
