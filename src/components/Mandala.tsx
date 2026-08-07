@@ -238,20 +238,42 @@ export default function Mandala({ className = '', withChains = false, interactiv
       const mm = gsap.matchMedia()
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Rotation is scrubbed to the document, not looped on a timer — the drawing
+        // Rotation is scrubbed to the whole page, not looped on a timer — the drawing
         // only moves while the reader does, and each band moves by a different amount.
+        // Expressed as raw scroll positions (0 → max) rather than a trigger element,
+        // because with ScrollSmoother the document's own box is no longer where the
+        // browser thinks it is.
         gsap.utils.toArray<HTMLElement>('[data-band]').forEach((band) => {
           gsap.to(band, {
             rotation: Number(band.dataset.turn),
             ease: 'none',
-            scrollTrigger: {
-              trigger: document.documentElement,
-              start: 'top top',
-              end: 'bottom bottom',
-              scrub: 0.8,
-            },
+            scrollTrigger: { start: 0, end: 'max', scrub: 0.8 },
           })
         })
+
+        // The hero copy is inked one band at a time from the outside in, the order
+        // she draws them. DrawSVG runs each ring's stroke out from its own midpoint,
+        // so a circle closes rather than appearing.
+        //
+        // Skipped in a background tab for the same reason as the hero headline: the
+        // rAF ticker stalls while hidden and a from() left mid-flight is a mandala
+        // stuck at 60% opacity.
+        if (interactive && document.visibilityState === 'visible') {
+          gsap
+            .timeline()
+            .from('[data-band]', {
+              autoAlpha: 0,
+              scale: 0.72,
+              transformOrigin: '50% 50%',
+              duration: 1.2,
+              stagger: 0.07,
+            })
+            .from(
+              '[data-band] .fill-none',
+              { drawSVG: '50% 50%', duration: 1.1, stagger: 0.02, ease: 'power2.inOut' },
+              0.15,
+            )
+        }
 
         if (!interactive) return
 

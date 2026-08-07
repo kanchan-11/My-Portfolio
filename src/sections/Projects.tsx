@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import Reveal from '../components/Reveal'
+import { splitReveal } from '../lib/motion'
 import { projects } from '../data'
 
 export default function Projects() {
@@ -10,6 +11,13 @@ export default function Projects() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const title = splitReveal(root.current!.querySelectorAll('[data-title]'), {
+          trigger: root.current,
+        })
+        return () => title.revert()
+      })
 
       // Desktop turns the project list on its side: the section pins and vertical
       // scroll drives the row sideways. Below lg the row is just a stack, because a
@@ -36,6 +44,15 @@ export default function Projects() {
             start: 'top top',
             end: () => `+=${distance()}`,
             invalidateOnRefresh: true,
+            // Let go anywhere in the rail and it settles on a card rather than
+            // leaving two half-cards on screen. The snap only runs once scrolling
+            // has actually stopped, so it never fights an in-progress gesture.
+            snap: {
+              snapTo: 1 / (projects.length - 1),
+              duration: { min: 0.2, max: 0.5 },
+              delay: 0.1,
+              ease: 'power1.inOut',
+            },
           },
         })
 
@@ -74,7 +91,7 @@ export default function Projects() {
         <p data-reveal className="eyebrow">
           02 — Selected projects
         </p>
-        <h2 data-reveal className="display-lg mt-4 text-[clamp(2.25rem,5vw,3.75rem)]">
+        <h2 data-title className="display-lg mt-4 text-[clamp(2.25rem,5vw,3.75rem)]">
           Things built end to end
         </h2>
       </Reveal>

@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import Reveal from '../components/Reveal'
+import { splitReveal } from '../lib/motion'
 import { profile, links } from '../data'
 
 export default function Contact() {
@@ -12,6 +13,14 @@ export default function Contact() {
       const mm = gsap.matchMedia()
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // Two layers on the same headline, which only works because they own
+        // different elements: the lines rise inside their masks (the split's own
+        // divs), while the scrub below moves the <h2> those masks sit in.
+        const title = splitReveal(root.current!.querySelectorAll('[data-title]'), {
+          start: 'top 80%',
+          stagger: 0.1,
+        })
+
         // Last line of the page, so it arrives rather than merely appearing: the
         // headline settles into place across the run-in to the footer.
         gsap.fromTo(
@@ -29,6 +38,8 @@ export default function Contact() {
             },
           },
         )
+
+        return () => title.revert()
       })
 
       return () => mm.revert()
@@ -45,7 +56,10 @@ export default function Contact() {
 
         <h2
           data-close
-          className="display-lg mt-6 max-w-3xl text-[clamp(2.5rem,7vw,5rem)] text-balance"
+          data-title
+          // No text-balance: it re-flows the line breaks after SplitText has already
+          // measured them, so the masks end up sized for lines that no longer exist.
+          className="display-lg mt-6 max-w-3xl text-[clamp(2.5rem,7vw,5rem)]"
         >
           Open to backend and full-stack roles.{' '}
           <span className="italic text-vermillion">Say hello.</span>

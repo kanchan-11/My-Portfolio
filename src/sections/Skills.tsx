@@ -1,26 +1,91 @@
+import { useRef } from 'react'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Reveal from '../components/Reveal'
 import Mandala from '../components/Mandala'
+import { HEADER_OFFSET, splitReveal } from '../lib/motion'
 import { skillGroups, certifications, education } from '../data'
 
-const heading = 'border-b border-paper-edge pb-3 font-mono text-xs tracking-[0.18em] text-vermillion uppercase'
+const heading =
+  'border-b border-paper-edge pb-3 font-mono text-xs tracking-[0.18em] text-vermillion uppercase'
 
 export default function Skills() {
+  const root = useRef<HTMLElement>(null)
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const title = splitReveal(root.current!.querySelectorAll('[data-title]'), {
+          trigger: root.current,
+        })
+
+        // Each group's rule is inked first, then its items come in underneath it —
+        // one timeline per group so the order is stated once and the group's own
+        // position on screen decides when it runs.
+        gsap.utils.toArray<HTMLElement>('[data-group]').forEach((group) => {
+          gsap
+            .timeline({ scrollTrigger: { trigger: group, start: 'top 85%', once: true } })
+            .from(group.querySelector('h3'), { autoAlpha: 0, y: 14, duration: 0.5 })
+            .from(
+              group.querySelectorAll('li'),
+              { autoAlpha: 0, y: 12, duration: 0.5, stagger: 0.045 },
+              '<0.12',
+            )
+        })
+
+        return () => title.revert()
+      })
+
+      // Pinning the intro column is a desktop idea: on a phone the two columns are
+      // one, and there is nothing for it to stay beside.
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        const rail = root.current!.querySelector<HTMLElement>('[data-rail]')!
+        const list = root.current!.querySelector<HTMLElement>('[data-list]')!
+
+        // ScrollTrigger's pin rather than `position: sticky`, so the column is held
+        // by the same scroll pipeline as everything else — under ScrollSmoother a
+        // sticky element sits inside a transformed ancestor and drifts against the
+        // eased content it is meant to stay level with.
+        //
+        // pinSpacing: false because the grid row already reserves the column's width;
+        // adding spacer height would push the list down by the pin distance.
+        ScrollTrigger.create({
+          trigger: rail,
+          start: `top ${HEADER_OFFSET + 24}px`,
+          endTrigger: list,
+          end: 'bottom bottom',
+          pin: rail,
+          pinSpacing: false,
+          invalidateOnRefresh: true,
+        })
+      })
+
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+
   return (
-    <section id="skills" className="relative overflow-clip px-6 py-28 sm:px-10 lg:px-16">
-      {/* The same mandala dropped to a watermark. It turns with the page scroll like
-          every other one, which at this opacity reads as texture rather than motion. */}
-      <div className="pointer-events-none absolute -right-48 -bottom-40 w-[34rem] opacity-[0.06]">
+    <section ref={root} id="skills" className="relative overflow-clip px-6 py-28 sm:px-10 lg:px-16">
+      {/* The same mandala dropped to a watermark. data-speed is a ScrollSmoother
+          effect: it moves the element at 0.8× page speed with no tween of its own,
+          which at this opacity reads as texture rather than motion. */}
+      <div
+        data-speed="0.8"
+        className="pointer-events-none absolute -right-48 -bottom-40 w-[34rem] opacity-[0.06]"
+      >
         <Mandala className="w-full" />
       </div>
 
       <Reveal className="relative mx-auto grid max-w-6xl gap-x-16 gap-y-12 lg:grid-cols-[18rem_1fr]">
-        {/* Sticky rather than pinned: the browser does it for free, and it survives
-            resize, zoom and reduced motion without a single line of JavaScript. */}
-        <div className="lg:sticky lg:top-28 lg:self-start">
+        <div data-rail className="lg:self-start">
           <p data-reveal className="eyebrow">
             03 — Toolkit
           </p>
-          <h2 data-reveal className="display-lg mt-4 text-[clamp(2.25rem,5vw,3.25rem)]">
+          <h2 data-title className="display-lg mt-4 text-[clamp(2.25rem,5vw,3.25rem)]">
             What I reach for
           </h2>
           <p data-reveal className="mt-6 text-ink-soft text-pretty">
@@ -28,10 +93,10 @@ export default function Skills() {
           </p>
         </div>
 
-        <div>
+        <div data-list>
           <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2">
             {skillGroups.map((group) => (
-              <div key={group.title} data-reveal>
+              <div key={group.title} data-group>
                 <h3 className={heading}>{group.title}</h3>
                 <ul className="mt-5 space-y-2">
                   {group.items.map((item) => (
@@ -44,7 +109,7 @@ export default function Skills() {
             ))}
           </div>
 
-          <div data-reveal className="mt-20">
+          <div data-group className="mt-20">
             <h3 className={heading}>Certifications</h3>
             <ul className="mt-5 space-y-3">
               {certifications.map((cert) => (
@@ -58,7 +123,7 @@ export default function Skills() {
             </ul>
           </div>
 
-          <div data-reveal className="mt-16">
+          <div data-group className="mt-16">
             <h3 className={heading}>Education</h3>
             <ul className="mt-5 space-y-5">
               {education.map((entry) => (

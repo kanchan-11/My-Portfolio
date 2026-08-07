@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import Reveal from '../components/Reveal'
+import { splitReveal } from '../lib/motion'
 import { experience } from '../data'
 
 export default function Work() {
@@ -12,14 +13,23 @@ export default function Work() {
       const mm = gsap.matchMedia()
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // Queried off the ref rather than passed as selector text: SplitText is not a
+        // gsap method, so gsap's context scoping does not reach it and a bare
+        // "[data-title]" would match every section's heading at once.
+        const title = splitReveal(root.current!.querySelectorAll('[data-title]'), {
+          trigger: root.current,
+        })
+
         // The spine inks itself as you read down the section — the same way she draws
-        // a guideline before filling a ring. Scrubbed, so it is never ahead of the
-        // reader and never behind them.
+        // a guideline before filling a ring. DrawSVG rather than a scaled div: it
+        // animates stroke-dashoffset, so the line grows from its own end at a constant
+        // 1px width instead of a rectangle stretching. Scrubbed, so it is never ahead
+        // of the reader and never behind them.
         gsap.fromTo(
           '[data-spine]',
-          { scaleY: 0 },
+          { drawSVG: '0% 0%' },
           {
-            scaleY: 1,
+            drawSVG: '0% 100%',
             ease: 'none',
             scrollTrigger: {
               trigger: '[data-spine-track]',
@@ -62,6 +72,8 @@ export default function Work() {
             },
           },
         )
+
+        return () => title.revert()
       })
 
       return () => mm.revert()
@@ -76,17 +88,45 @@ export default function Work() {
           <p data-reveal className="eyebrow">
             01 — Experience
           </p>
-          <h2 data-reveal className="display-lg mt-4 text-[clamp(2.25rem,5vw,3.75rem)]">
+          <h2 data-title className="display-lg mt-4 text-[clamp(2.25rem,5vw,3.75rem)]">
             Where the code has been running
           </h2>
         </div>
 
         <div data-spine-track className="relative mt-16 pl-8 sm:pl-14">
           <div className="absolute top-2 bottom-2 left-0 w-px bg-paper-edge sm:left-2" />
-          <div
-            data-spine
-            className="absolute top-2 bottom-2 left-0 w-px origin-top bg-ink sm:left-2"
-          />
+
+          {/* preserveAspectRatio="none" lets a 1×100 viewBox stretch to whatever the
+              list's height turns out to be. The box is 1 user unit wide inside a 1px
+              element, so the horizontal scale is exactly 1 and a strokeWidth of 1
+              lands as one pixel — no vectorEffect needed.
+
+              Deliberately no `vector-effect: non-scaling-stroke`: it resolves the dash
+              pattern in screen pixels, while DrawSVG computes that pattern from the
+              path's own length (100 units). The dash then repeats every 100px down a
+              1500px line instead of stretching with it, and the spine renders as a
+              row of ticks.
+
+              The height is stated outright rather than implied by `top-2 bottom-2`:
+              an <svg> is a replaced element, so pinning both edges does not stretch
+              it — with nothing else to go on it falls back to the viewBox's aspect
+              ratio and collapses to 100px tall. */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1 100"
+            preserveAspectRatio="none"
+            className="absolute top-2 left-0 h-[calc(100%-1rem)] w-px sm:left-2"
+          >
+            <line
+              data-spine
+              x1="0.5"
+              y1="0"
+              x2="0.5"
+              y2="100"
+              className="stroke-ink"
+              strokeWidth={1}
+            />
+          </svg>
 
           <ol className="space-y-16">
             {experience.map((job) => (

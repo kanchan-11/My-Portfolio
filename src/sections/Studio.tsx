@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import Reveal from '../components/Reveal'
+import { splitReveal } from '../lib/motion'
 
 export default function Studio() {
   const root = useRef<HTMLElement>(null)
@@ -11,6 +12,13 @@ export default function Studio() {
       const mm = gsap.matchMedia()
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // Split per paragraph, not once across all of them: one SplitText over the
+        // whole column would stagger every line in the section off the first
+        // paragraph's trigger, so the last one would have finished before it was read.
+        const splits = gsap.utils
+          .toArray<HTMLElement>(root.current!.querySelectorAll('[data-title], [data-copy] p'))
+          .map((el) => splitReveal(el, { stagger: 0.055, from: 100 }))
+
         // The drawing uncovers itself top to bottom, the direction it was inked.
         gsap.fromTo(
           '[data-ink-reveal]',
@@ -45,6 +53,8 @@ export default function Studio() {
             },
           },
         )
+
+        return () => splits.forEach((split) => split.revert())
       })
 
       return () => mm.revert()
@@ -79,23 +89,23 @@ export default function Studio() {
           <p data-reveal className="eyebrow">
             04 — Studio
           </p>
-          <h2 data-reveal className="display-lg mt-4 text-[clamp(2.25rem,5vw,3.75rem)]">
+          <h2 data-title className="display-lg mt-4 text-[clamp(2.25rem,5vw,3.75rem)]">
             The other thing I do with a fine tip
           </h2>
 
-          <div className="mt-8 space-y-5 text-lg leading-relaxed text-ink-soft">
-            <p data-reveal className="text-pretty">
+          <div data-copy className="mt-8 space-y-5 text-lg leading-relaxed text-ink-soft">
+            <p className="text-pretty">
               A mandala is thousands of small marks that have to agree with each other. No
               single stroke is interesting. Skip one and the ring is wrong four hours later,
               and you cannot undo ink.
             </p>
-            <p data-reveal className="text-pretty">
+            <p className="text-pretty">
               That is roughly the job description for backend work. Nobody opens an app to
               admire a service layer. They notice the one place the data went missing. So I
               build the same way I draw — outside in, one ring finished before the next is
               started, patient about the parts that will never be looked at.
             </p>
-            <p data-reveal className="text-pretty">
+            <p className="text-pretty">
               Two years in, that has meant Spring Boot services, Azure Logic App workflows and
               YAML pipelines I have opinions about — and a sketchbook that keeps filling up
               anyway.
