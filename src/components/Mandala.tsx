@@ -293,7 +293,6 @@ export default function Mandala({ className = '', withChains = false, interactiv
         return () => window.removeEventListener('pointermove', onMove)
       })
 
-      return () => mm.revert()
     },
     { scope: root, dependencies: [interactive] },
   )

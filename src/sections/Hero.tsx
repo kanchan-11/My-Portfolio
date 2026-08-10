@@ -98,8 +98,6 @@ export default function Hero() {
         // rendered rather than a tree of line divs.
         return () => split.revert()
       })
-
-      return () => mm.revert()
     },
     { scope: root },
   )

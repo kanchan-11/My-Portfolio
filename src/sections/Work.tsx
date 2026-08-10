@@ -16,7 +16,7 @@ export default function Work() {
         // Queried off the ref rather than passed as selector text: SplitText is not a
         // gsap method, so gsap's context scoping does not reach it and a bare
         // "[data-title]" would match every section's heading at once.
-        const title = splitReveal(root.current!.querySelectorAll('[data-title]'), {
+        splitReveal(root.current!.querySelectorAll('[data-title]'), {
           trigger: root.current,
         })
 
@@ -72,11 +72,7 @@ export default function Work() {
             },
           },
         )
-
-        return () => title.revert()
       })
-
-      return () => mm.revert()
     },
     { scope: root },
   )

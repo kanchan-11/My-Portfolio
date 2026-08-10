@@ -15,9 +15,9 @@ export default function Studio() {
         // Split per paragraph, not once across all of them: one SplitText over the
         // whole column would stagger every line in the section off the first
         // paragraph's trigger, so the last one would have finished before it was read.
-        const splits = gsap.utils
+        gsap.utils
           .toArray<HTMLElement>(root.current!.querySelectorAll('[data-title], [data-copy] p'))
-          .map((el) => splitReveal(el, { stagger: 0.055, from: 100 }))
+          .forEach((el) => splitReveal(el, { stagger: 0.055, from: 100 }))
 
         // The drawing uncovers itself top to bottom, the direction it was inked.
         gsap.fromTo(
@@ -53,11 +53,7 @@ export default function Studio() {
             },
           },
         )
-
-        return () => splits.forEach((split) => split.revert())
       })
-
-      return () => mm.revert()
     },
     { scope: root },
   )
@@ -72,7 +68,7 @@ export default function Studio() {
           >
             <img
               data-ink-photo
-              src="/mandala-art.jpeg"
+              src="/mandala-art2.png"
               alt="A hand-drawn mandala in black ink with red centres, filling a sketchbook page, with beaded strands hanging from the lower rim."
               width={960}
               height={1280}
@@ -110,24 +106,6 @@ export default function Studio() {
               YAML pipelines I have opinions about — and a sketchbook that keeps filling up
               anyway.
             </p>
-          </div>
-
-          {/* The one link on the page that goes somewhere else: the same symmetry the
-              cursor hints at, given a whole canvas and a download button. */}
-          <div
-            data-reveal
-            className="mt-10 rounded-lg border border-paper-edge bg-paper/70 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6"
-          >
-            <div>
-              <p className="eyebrow">Try it — Mandala studio</p>
-              <p className="mt-2 text-ink-soft text-pretty">
-                Draw one wedge; the symmetry draws the rest. Set the fold count, pick a
-                nib, then take the PNG home.
-              </p>
-            </div>
-            <a href="#/draw" className="btn btn-solid mt-5 shrink-0 sm:mt-0">
-              Open the studio
-            </a>
           </div>
         </div>
       </Reveal>

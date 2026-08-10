@@ -31,7 +31,7 @@ export default function App() {
         //
         // effects:true turns on data-speed / data-lag, so a parallax that is purely
         // "move slower than the page" needs no tween at all.
-        const smoother = ScrollSmoother.create({
+        ScrollSmoother.create({
           wrapper: '#smooth-wrapper',
           content: '#smooth-content',
           smooth: 1.1,
@@ -76,8 +76,6 @@ export default function App() {
             toggleActions: 'play none none reverse',
           },
         })
-
-        return () => smoother.kill()
       })
 
       // Not inside matchMedia: knowing which section you are in is wayfinding, not
@@ -99,7 +97,9 @@ export default function App() {
         })
       })
 
-      return () => mm.revert()
+      return () => {
+        ScrollSmoother.get()?.kill()
+      }
     },
     { scope: root },
   )
@@ -111,6 +111,13 @@ export default function App() {
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
 
     const hash = link.getAttribute('href')!
+
+    if (hash.startsWith('#/')) {
+      event.preventDefault()
+      window.location.hash = hash
+      return
+    }
+
     // Only plain #id anchors are ours. Route hashes like #/draw must reach the router,
     // and they are not valid CSS selectors — querySelector would throw on them.
     if (!/^#[A-Za-z][\w-]*$/.test(hash)) return
@@ -121,11 +128,6 @@ export default function App() {
     event.preventDefault()
     scrollToTarget(target)
     history.replaceState(null, '', hash)
-
-    // preventDefault also cancels the focus move a native anchor performs, which is
-    // the entire point of the skip link. Put it back by hand.
-    target.setAttribute('tabindex', '-1')
-    target.focus({ preventScroll: true })
   }
 
   return (

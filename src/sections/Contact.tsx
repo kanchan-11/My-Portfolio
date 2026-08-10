@@ -41,8 +41,6 @@ export default function Contact() {
 
         return () => title.revert()
       })
-
-      return () => mm.revert()
     },
     { scope: root },
   )

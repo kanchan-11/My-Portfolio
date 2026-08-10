@@ -40,6 +40,7 @@ export default function Projects() {
           scrollTrigger: {
             trigger: wrap,
             pin: true,
+            pinType: 'transform',
             scrub: 1,
             start: 'top top',
             end: () => `+=${distance()}`,
@@ -79,8 +80,6 @@ export default function Projects() {
 
         return () => rail.kill()
       })
-
-      return () => mm.revert()
     },
     { scope: root },
   )

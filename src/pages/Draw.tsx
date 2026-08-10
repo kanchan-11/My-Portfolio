@@ -422,6 +422,10 @@ export default function Draw() {
       link.click()
     }
 
+    const ro = new ResizeObserver(() => resize())
+    ro.observe(el)
+    requestAnimationFrame(resize)
+
     el.addEventListener('pointerdown', onDown)
     el.addEventListener('pointermove', onMove)
     el.addEventListener('pointerup', onUp)
@@ -433,6 +437,7 @@ export default function Draw() {
     window.addEventListener('mandala-command', onCommand)
 
     return () => {
+      ro.disconnect()
       el.removeEventListener('pointerdown', onDown)
       el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp)

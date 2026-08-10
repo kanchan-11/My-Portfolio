@@ -54,7 +54,6 @@ export default function Reveal({ children, className, stagger = 0.08 }: Props) {
         })
       })
 
-      return () => mm.revert()
     },
     { scope: root, dependencies: [stagger] },
   )
