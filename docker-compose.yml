@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  kanchan-portfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kanchan-portfolio:latest
+    container_name: kanchan-portfolio
+    restart: unless-stopped
+    ports:
+      - "80:80"
