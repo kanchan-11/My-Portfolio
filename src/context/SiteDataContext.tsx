@@ -9,7 +9,6 @@ import {
   projects as fallbackProjects,
   certifications as fallbackCertifications,
   education as fallbackEducation,
-  sections as fallbackSections,
 } from '../data'
 
 const defaultSiteData: SiteData = {
@@ -20,16 +19,18 @@ const defaultSiteData: SiteData = {
     ctaHref: '#/draw',
     showCta: true,
   },
-  navLinks: fallbackSections.map((s, i) => ({
-    id: `nav-${i}`,
-    label: s.label,
-    href: `#${s.id}`,
-    order_index: i,
-  })),
+  navLinks: [
+    { id: 'nav-0', label: 'Home', href: '#/', order_index: 0 },
+    { id: 'nav-1', label: 'Work', href: '#/work', order_index: 1 },
+    { id: 'nav-2', label: 'Projects', href: '#/projects', order_index: 2 },
+    { id: 'nav-3', label: 'Skills', href: '#/skills', order_index: 3 },
+    { id: 'nav-4', label: 'Studio', href: '#/studio', order_index: 4 },
+    { id: 'nav-5', label: 'Contact', href: '#/contact', order_index: 5 },
+  ],
   profile: {
     ...fallbackProfile,
-    heroCta1Label: 'See the work',
-    heroCta1Href: '#work',
+    heroCta1Label: 'Explore Work',
+    heroCta1Href: '#/work',
     heroCta2Label: 'Download résumé',
     heroCta2Href: fallbackProfile.resume,
   },
