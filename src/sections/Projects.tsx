@@ -3,10 +3,12 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import Reveal from '../components/Reveal'
 import { splitReveal } from '../lib/motion'
-import { projects } from '../data'
+import { useSiteData } from '../context/SiteDataContext'
 
 export default function Projects() {
   const root = useRef<HTMLElement>(null)
+  const { siteData } = useSiteData()
+  const { projects } = siteData
 
   useGSAP(
     () => {
@@ -49,7 +51,7 @@ export default function Projects() {
             // leaving two half-cards on screen. The snap only runs once scrolling
             // has actually stopped, so it never fights an in-progress gesture.
             snap: {
-              snapTo: 1 / (projects.length - 1),
+              snapTo: projects.length > 1 ? 1 / (projects.length - 1) : 0,
               duration: { min: 0.2, max: 0.5 },
               delay: 0.1,
               ease: 'power1.inOut',
@@ -81,7 +83,7 @@ export default function Projects() {
         return () => rail.kill()
       })
     },
-    { scope: root },
+    { scope: root, dependencies: [projects] },
   )
 
   return (
@@ -107,7 +109,7 @@ export default function Projects() {
         >
           {projects.map((project, i) => (
             <article
-              key={project.name}
+              key={project.id || project.name}
               data-card
               className="flex flex-col rounded-2xl border border-paper-edge bg-paper-deep/50 p-8 backdrop-blur-sm lg:w-[46vw] lg:shrink-0 lg:p-12"
               style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}

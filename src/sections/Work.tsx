@@ -3,10 +3,12 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import Reveal from '../components/Reveal'
 import { splitReveal } from '../lib/motion'
-import { experience } from '../data'
+import { useSiteData } from '../context/SiteDataContext'
 
 export default function Work() {
   const root = useRef<HTMLElement>(null)
+  const { siteData } = useSiteData()
+  const { experiences } = siteData
 
   useGSAP(
     () => {
@@ -74,7 +76,7 @@ export default function Work() {
         )
       })
     },
-    { scope: root },
+    { scope: root, dependencies: [experiences] },
   )
 
   return (
@@ -125,8 +127,8 @@ export default function Work() {
           </svg>
 
           <ol className="space-y-16">
-            {experience.map((job) => (
-              <li key={job.company} data-reveal className="relative">
+            {experiences.map((job) => (
+              <li key={job.id || job.company} data-reveal className="relative">
                 <span
                   data-marker
                   aria-hidden="true"

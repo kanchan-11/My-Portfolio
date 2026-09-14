@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# SQLite Database & CMS Uploads
+server/data/*.db*
+!server/data/.gitkeep
+server/uploads/*
+!server/uploads/.gitkeep
+

@@ -11,12 +11,14 @@ import Skills from './sections/Skills'
 import Studio from './sections/Studio'
 import Contact from './sections/Contact'
 import { scrollToTarget } from './lib/motion'
-import { profile, sections } from './data'
+import { useSiteData } from './context/SiteDataContext'
 
 export default function App() {
   const root = useRef<HTMLDivElement>(null)
   const nav = useRef<HTMLElement>(null)
   const [active, setActive] = useState<string | null>(null)
+  const { siteData, loading } = useSiteData()
+  const { header, navLinks, footer, profile } = siteData
 
   useGSAP(
     () => {
@@ -80,19 +82,19 @@ export default function App() {
 
       // Not inside matchMedia: knowing which section you are in is wayfinding, not
       // decoration, so it stays on when motion is turned down.
-      sections.forEach((section) => {
-        const el = document.getElementById(section.id)
+      navLinks.forEach((link) => {
+        if (!link.href.startsWith('#') || link.href.startsWith('#/')) return
+        const sectionId = link.href.replace(/^#/, '')
+        const el = document.getElementById(sectionId)
         if (!el) return
 
         ScrollTrigger.create({
           trigger: el,
           start: 'top 45%',
           end: 'bottom 45%',
-          // A section only clears itself if it is still the one showing, so the
-          // order two neighbours toggle in on the same scroll event cannot matter.
           onToggle: (self) =>
             setActive((current) =>
-              self.isActive ? section.id : current === section.id ? null : current,
+              self.isActive ? sectionId : current === sectionId ? null : current,
             ),
         })
       })
@@ -101,7 +103,7 @@ export default function App() {
         ScrollSmoother.get()?.kill()
       }
     },
-    { scope: root },
+    { scope: root, dependencies: [navLinks, loading] },
   )
 
   // One delegated handler instead of an onClick on every anchor: the nav, the hero
@@ -154,33 +156,37 @@ export default function App() {
           className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 sm:px-10 lg:px-16"
         >
           <a href="#top" className="display-lg text-base whitespace-nowrap">
-            Kanchan <span className="hidden italic text-vermillion sm:inline">Agarwal</span>
+            {header.brandFirst} <span className="hidden italic text-vermillion sm:inline">{header.brandLast}</span>
           </a>
 
           <ul className="flex min-w-0 items-center gap-5 overflow-x-auto font-mono text-xs tracking-wider [scrollbar-width:none] uppercase">
-            {/* Route link, not a section — it leaves the page, so it sits apart from
-                the scroll-spy list and says so with the accent colour. */}
-            <li>
-              <a
-                href="#/draw"
-                className="whitespace-nowrap rounded-full border border-vermillion px-3 py-1 text-vermillion transition-colors duration-200 hover:bg-vermillion hover:text-paper"
-              >
-                Draw
-              </a>
-            </li>
-            {sections.map((section) => (
-              <li key={section.id}>
+            {header.showCta && (
+              <li>
                 <a
-                  href={`#${section.id}`}
-                  aria-current={active === section.id ? 'true' : undefined}
-                  className={`whitespace-nowrap transition-colors duration-200 hover:text-vermillion ${
-                    active === section.id ? 'text-vermillion' : 'text-ink-soft'
-                  }`}
+                  href={header.ctaHref}
+                  className="whitespace-nowrap rounded-full border border-vermillion px-3 py-1 text-vermillion transition-colors duration-200 hover:bg-vermillion hover:text-paper"
                 >
-                  {section.label}
+                  {header.ctaLabel}
                 </a>
               </li>
-            ))}
+            )}
+            {navLinks.map((link) => {
+              const targetId = link.href.replace('#', '')
+              const isCurrent = active === targetId
+              return (
+                <li key={link.id}>
+                  <a
+                    href={link.href}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    className={`whitespace-nowrap transition-colors duration-200 hover:text-vermillion ${
+                      isCurrent ? 'text-vermillion' : 'text-ink-soft'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </nav>
       </header>
@@ -200,8 +206,18 @@ export default function App() {
 
           <footer className="border-t border-paper-edge px-6 py-10 sm:px-10 lg:px-16">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 font-mono text-xs tracking-wide text-ink-faint">
-              <p>© {new Date().getFullYear()} Kanchan Agarwal</p>
-              <p>{profile.location}</p>
+              <p>{footer.copyright.replace('{year}', new Date().getFullYear().toString())}</p>
+              <div className="flex items-center gap-4">
+                <p>{footer.location || profile.location}</p>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="#/admin"
+                  className="transition-colors duration-200 hover:text-vermillion"
+                  title="Content Management System Admin Panel"
+                >
+                  Admin CMS
+                </a>
+              </div>
             </div>
           </footer>
         </div>

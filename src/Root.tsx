@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import App from './App'
 import Draw from './pages/Draw'
+import AdminPage from './pages/admin/AdminPage'
+import { SiteDataProvider } from './context/SiteDataContext'
 
 /*
-  Two pages, one bundle, no router: the studio lives at #/draw and everything else is
-  the portfolio. A hash keeps the in-page section links working and needs no rewrite
-  rule wherever this is hosted.
+  Hash-based routing:
+  - #/admin: Full WordPress-style CMS & SQLite Content Manager
+  - #/draw: Infinite canvas mandala studio
+  - Default / In-page hashes (#work, #projects, etc.): Main portfolio
 */
 
 export default function Root() {
@@ -25,6 +28,7 @@ export default function Root() {
     }
   }, [])
 
+  const isAdmin = hash.includes('/admin')
   const isDraw = hash.includes('/draw')
 
   useEffect(() => {
@@ -33,7 +37,11 @@ export default function Root() {
     document.body.style.height = ''
     document.documentElement.style.overflow = ''
     document.documentElement.style.height = ''
-  }, [isDraw])
+  }, [isAdmin, isDraw])
 
-  return isDraw ? <Draw /> : <App />
+  return (
+    <SiteDataProvider>
+      {isAdmin ? <AdminPage /> : isDraw ? <Draw /> : <App />}
+    </SiteDataProvider>
+  )
 }

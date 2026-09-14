@@ -1,0 +1,146 @@
+import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import type { ReactNode } from 'react'
+import type { SiteData } from '../types/content'
+import {
+  profile as fallbackProfile,
+  links as fallbackLinks,
+  skillGroups as fallbackSkillGroups,
+  experience as fallbackExperience,
+  projects as fallbackProjects,
+  certifications as fallbackCertifications,
+  education as fallbackEducation,
+  sections as fallbackSections,
+} from '../data'
+
+const defaultSiteData: SiteData = {
+  header: {
+    brandFirst: 'Kanchan',
+    brandLast: 'Agarwal',
+    ctaLabel: 'Draw',
+    ctaHref: '#/draw',
+    showCta: true,
+  },
+  navLinks: fallbackSections.map((s, i) => ({
+    id: `nav-${i}`,
+    label: s.label,
+    href: `#${s.id}`,
+    order_index: i,
+  })),
+  profile: {
+    ...fallbackProfile,
+    heroCta1Label: 'See the work',
+    heroCta1Href: '#work',
+    heroCta2Label: 'Download résumé',
+    heroCta2Href: fallbackProfile.resume,
+  },
+  experiences: fallbackExperience.map((e, i) => ({
+    id: `exp-${i}`,
+    ...e,
+    points: [...e.points],
+    order_index: i,
+  })),
+  projects: fallbackProjects.map((p, i) => ({
+    id: `proj-${i}`,
+    ...p,
+    stack: [...p.stack],
+    order_index: i,
+  })),
+  skillGroups: fallbackSkillGroups.map((sg, i) => ({
+    id: `sg-${i}`,
+    title: sg.title,
+    items: [...sg.items],
+    order_index: i,
+  })),
+  certifications: fallbackCertifications.map((c, i) => ({
+    id: `cert-${i}`,
+    ...c,
+    order_index: i,
+  })),
+  education: fallbackEducation.map((e, i) => ({
+    id: `edu-${i}`,
+    ...e,
+    order_index: i,
+  })),
+  studio: {
+    eyebrow: '04 — Studio',
+    title: 'The other thing I do with a fine tip',
+    photoUrl: '/mandala-art2.png',
+    photoAlt: 'A hand-drawn mandala in black ink with red centres, filling a sketchbook page, with beaded strands hanging from the lower rim.',
+    photoCaption: 'Sketchbook · ink on paper',
+    paragraphs: [
+      'A mandala is thousands of small marks that have to agree with each other. No single stroke is interesting. Skip one and the ring is wrong four hours later, and you cannot undo ink.',
+      'That is roughly the job description for backend work. Nobody opens an app to admire a service layer. They notice the one place the data went missing. So I build the same way I draw — outside in, one ring finished before the next is started, patient about the parts that will never be looked at.',
+      'Two years in, that has meant Spring Boot services, Azure Logic App workflows and YAML pipelines I have opinions about — and a sketchbook that keeps filling up anyway.',
+    ],
+  },
+  contact: {
+    eyebrow: '05 — Contact',
+    headingPrefix: 'Open to backend and full-stack roles.',
+    headingHighlight: 'Say hello.',
+    email: fallbackProfile.email,
+    phone: fallbackProfile.phone,
+  },
+  socialLinks: fallbackLinks.map((l, i) => ({
+    id: `soc-${i}`,
+    label: l.label,
+    href: l.href,
+    order_index: i,
+  })),
+  footer: {
+    copyright: '© {year} Kanchan Agarwal',
+    location: fallbackProfile.location,
+  },
+}
+
+interface SiteDataContextType {
+  siteData: SiteData
+  loading: boolean
+  error: string | null
+  refresh: () => Promise<void>
+}
+
+const SiteDataContext = createContext<SiteDataContextType>({
+  siteData: defaultSiteData,
+  loading: false,
+  error: null,
+  refresh: async () => {},
+})
+
+export function SiteDataProvider({ children }: { children: ReactNode }) {
+  const [siteData, setSiteData] = useState<SiteData>(defaultSiteData)
+  const [loading, setLoading] = useState<boolean>(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const fetchSiteData = useCallback(async () => {
+    try {
+      setLoading(true)
+      const res = await fetch('/api/site-data')
+      if (!res.ok) {
+        throw new Error(`Failed to fetch site data: ${res.statusText}`)
+      }
+      const data = await res.json()
+      setSiteData(data)
+      setError(null)
+    } catch (err: any) {
+      console.warn('Could not load dynamic data from API, using fallback:', err.message)
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchSiteData()
+  }, [fetchSiteData])
+
+  return (
+    <SiteDataContext.Provider value={{ siteData, loading, error, refresh: fetchSiteData }}>
+      {children}
+    </SiteDataContext.Provider>
+  )
+}
+
+export function useSiteData() {
+  const context = useContext(SiteDataContext)
+  return context
+}

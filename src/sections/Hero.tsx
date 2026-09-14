@@ -3,10 +3,12 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { SplitText } from 'gsap/SplitText'
 import Mandala from '../components/Mandala'
-import { profile } from '../data'
+import { useSiteData } from '../context/SiteDataContext'
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null)
+  const { siteData } = useSiteData()
+  const { profile, header } = siteData
 
   useGSAP(
     () => {
@@ -15,38 +17,12 @@ export default function Hero() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         // The hero is already on screen at load, so the entrance is a timeline rather
         // than a ScrollTrigger — there is no scroll to drive it yet.
-        //
-        // Two rules keep the name from ever being stranded invisible:
-        //
-        // 1. Skip the entrance entirely if the page opened in a background tab.
-        //    GSAP's ticker is requestAnimationFrame, which browsers throttle to a
-        //    stop when the tab is hidden — the timeline freezes wherever it was and
-        //    the words sit behind their mask until the tab is looked at. An entrance
-        //    nobody is present for is worth nothing, so don't run it.
-        //
-        // 2. from(), never set() + to(). from() applies its start state immediately
-        //    (before paint, so nothing flashes) but treats the element's natural
-        //    state as the destination — if the tween is ever killed or reverted,
-        //    GSAP restores the visible text. set() is a one-way door: kill the tween
-        //    that was meant to undo it and the words stay hidden forever.
         const visible = document.visibilityState === 'visible'
 
-        // Resolved to elements up front rather than left as a selector string:
-        // onSplit runs again on every re-split, and those later runs happen outside
-        // this gsap context, where selector text would no longer be scoped to the hero.
         const fades = gsap.utils.toArray<HTMLElement>(
           root.current!.querySelectorAll('[data-hero-fade]'),
         )
 
-        // SplitText replaces the hand-rolled per-word clip boxes this used to need.
-        // `mask: "lines"` builds the overflow-clipped row each line rises out of, and
-        // splitting words as well lets them arrive one at a time inside it.
-        //
-        // The whole intro is built inside onSplit and returned from it. That is what
-        // makes a re-split safe: when the webfont lands or the window changes width,
-        // SplitText reverts this timeline, re-measures the line breaks, rebuilds it
-        // and hands back the playhead position. Build it outside and a resize would
-        // leave the name half-arrived forever.
         const split = SplitText.create('[data-hero-title]', {
           type: 'lines,words',
           mask: 'lines',
@@ -63,9 +39,6 @@ export default function Hero() {
           },
         })
 
-        // Everything after the entrance is scroll-driven. The two exits run on wrapper
-        // elements the intro never touches, so the two systems never fight over the
-        // same transform.
         const exit = {
           trigger: root.current,
           start: 'top top',
@@ -93,14 +66,14 @@ export default function Hero() {
           scrollTrigger: { trigger: root.current, start: 'top top', end: '20% top', scrub: true },
         })
 
-        // revert(), not kill(): kill only detaches the resize/font listeners, while
-        // revert also puts the original markup back so React is handed the DOM it
-        // rendered rather than a tree of line divs.
         return () => split.revert()
       })
     },
-    { scope: root },
+    { scope: root, dependencies: [profile.name, profile.role, profile.tagline, header.brandFirst, header.brandLast] },
   )
+
+  const firstName = header.brandFirst || profile.name.split(' ')[0] || ''
+  const lastName = header.brandLast || profile.name.split(' ').slice(1).join(' ') || ''
 
   return (
     <section
@@ -114,7 +87,7 @@ export default function Hero() {
           </p>
 
           <h1 data-hero-title className="display-xl text-[clamp(3rem,10vw,6.5rem)] font-normal">
-            Kanchan <span className="italic text-vermillion">Agarwal</span>
+            {firstName} <span className="italic text-vermillion">{lastName}</span>
           </h1>
 
           <p
@@ -125,11 +98,11 @@ export default function Hero() {
           </p>
 
           <div data-hero-fade className="mt-10 flex flex-wrap gap-3">
-            <a href="#work" className="btn btn-solid">
-              See the work
+            <a href={profile.heroCta1Href || '#work'} className="btn btn-solid">
+              {profile.heroCta1Label || 'See the work'}
             </a>
-            <a href={profile.resume} download className="btn btn-outline">
-              Download résumé
+            <a href={profile.heroCta2Href || profile.resume} download className="btn btn-outline">
+              {profile.heroCta2Label || 'Download résumé'}
             </a>
           </div>
         </div>

@@ -3,23 +3,22 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import Reveal from '../components/Reveal'
 import { splitReveal } from '../lib/motion'
+import { useSiteData } from '../context/SiteDataContext'
 
 export default function Studio() {
   const root = useRef<HTMLElement>(null)
+  const { siteData } = useSiteData()
+  const { studio } = siteData
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Split per paragraph, not once across all of them: one SplitText over the
-        // whole column would stagger every line in the section off the first
-        // paragraph's trigger, so the last one would have finished before it was read.
         gsap.utils
           .toArray<HTMLElement>(root.current!.querySelectorAll('[data-title], [data-copy] p'))
           .forEach((el) => splitReveal(el, { stagger: 0.055, from: 100 }))
 
-        // The drawing uncovers itself top to bottom, the direction it was inked.
         gsap.fromTo(
           '[data-ink-reveal]',
           { clipPath: 'inset(0% 0% 100% 0%)' },
@@ -31,8 +30,6 @@ export default function Studio() {
           },
         )
 
-        // Photo drifts against the copy beside it, and the image inside drifts against
-        // its own frame — two speeds, so the crop feels like a window onto the page.
         gsap.to('[data-ink-frame]', {
           yPercent: -9,
           ease: 'none',
@@ -55,7 +52,7 @@ export default function Studio() {
         )
       })
     },
-    { scope: root },
+    { scope: root, dependencies: [studio] },
   )
 
   return (
@@ -68,44 +65,32 @@ export default function Studio() {
           >
             <img
               data-ink-photo
-              src="/mandala-art2.png"
-              alt="A hand-drawn mandala in black ink with red centres, filling a sketchbook page, with beaded strands hanging from the lower rim."
+              src={studio.photoUrl || '/mandala-art2.png'}
+              alt={studio.photoAlt || 'A hand-drawn mandala in black ink with red centres, filling a sketchbook page, with beaded strands hanging from the lower rim.'}
               width={960}
               height={1280}
               loading="lazy"
               decoding="async"
-              // Scaled up a touch so the crop drops the bedsheet at the photo's edges.
               className="aspect-[3/4] w-full scale-[1.14] object-cover object-[52%_46%]"
             />
           </div>
-          <p className="eyebrow mt-4">Sketchbook · ink on paper</p>
+          <p className="eyebrow mt-4">{studio.photoCaption || 'Sketchbook · ink on paper'}</p>
         </div>
 
         <div>
           <p data-reveal className="eyebrow">
-            04 — Studio
+            {studio.eyebrow || '04 — Studio'}
           </p>
           <h2 data-title className="display-lg mt-4 text-[clamp(2.25rem,5vw,3.75rem)]">
-            The other thing I do with a fine tip
+            {studio.title || 'The other thing I do with a fine tip'}
           </h2>
 
           <div data-copy className="mt-8 space-y-5 text-lg leading-relaxed text-ink-soft">
-            <p className="text-pretty">
-              A mandala is thousands of small marks that have to agree with each other. No
-              single stroke is interesting. Skip one and the ring is wrong four hours later,
-              and you cannot undo ink.
-            </p>
-            <p className="text-pretty">
-              That is roughly the job description for backend work. Nobody opens an app to
-              admire a service layer. They notice the one place the data went missing. So I
-              build the same way I draw — outside in, one ring finished before the next is
-              started, patient about the parts that will never be looked at.
-            </p>
-            <p className="text-pretty">
-              Two years in, that has meant Spring Boot services, Azure Logic App workflows and
-              YAML pipelines I have opinions about — and a sketchbook that keeps filling up
-              anyway.
-            </p>
+            {studio.paragraphs.map((para, i) => (
+              <p key={i} className="text-pretty">
+                {para}
+              </p>
+            ))}
           </div>
         </div>
       </Reveal>

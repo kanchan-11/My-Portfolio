@@ -5,13 +5,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Reveal from '../components/Reveal'
 import Mandala from '../components/Mandala'
 import { HEADER_OFFSET, splitReveal } from '../lib/motion'
-import { skillGroups, certifications, education } from '../data'
+import { useSiteData } from '../context/SiteDataContext'
 
 const heading =
   'border-b border-paper-edge pb-3 font-mono text-xs tracking-[0.18em] text-vermillion uppercase'
 
 export default function Skills() {
   const root = useRef<HTMLElement>(null)
+  const { siteData } = useSiteData()
+  const { skillGroups, certifications, education, profile } = siteData
 
   useGSAP(
     () => {
@@ -64,7 +66,7 @@ export default function Skills() {
         })
       })
     },
-    { scope: root },
+    { scope: root, dependencies: [skillGroups, certifications, education] },
   )
 
   return (
@@ -88,14 +90,14 @@ export default function Skills() {
             What I reach for
           </h2>
           <p data-reveal className="mt-6 text-ink-soft text-pretty">
-            Java and Spring Boot are home. Azure is where most of it ends up running.
+            {profile.intro ? profile.intro.split('.')[0] + '.' : 'Java and Spring Boot are home. Azure is where most of it ends up running.'}
           </p>
         </div>
 
         <div data-list>
           <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2">
             {skillGroups.map((group) => (
-              <div key={group.title} data-group>
+              <div key={group.id || group.title} data-group>
                 <h3 className={heading}>{group.title}</h3>
                 <ul className="mt-5 space-y-2">
                   {group.items.map((item) => (
@@ -112,7 +114,7 @@ export default function Skills() {
             <h3 className={heading}>Certifications</h3>
             <ul className="mt-5 space-y-3">
               {certifications.map((cert) => (
-                <li key={cert.name} className="flex justify-between gap-6 text-[0.9375rem]">
+                <li key={cert.id || cert.name} className="flex justify-between gap-6 text-[0.9375rem]">
                   <span className="text-ink-soft text-pretty">{cert.name}</span>
                   <span className="shrink-0 font-mono text-xs text-ink-faint">
                     {cert.issuer} {cert.year}
@@ -126,7 +128,7 @@ export default function Skills() {
             <h3 className={heading}>Education</h3>
             <ul className="mt-5 space-y-5">
               {education.map((entry) => (
-                <li key={entry.school}>
+                <li key={entry.id || entry.school}>
                   <p className="text-[0.9375rem] font-medium text-pretty">{entry.detail}</p>
                   <p className="mt-1 text-sm text-ink-soft text-pretty">{entry.school}</p>
                   <p className="mt-1 font-mono text-xs text-ink-faint">
