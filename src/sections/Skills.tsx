@@ -99,7 +99,6 @@ export default function Skills() {
           endTrigger: list,
           end: 'bottom bottom',
           pin: rail,
-          pinType: 'transform',
           pinSpacing: false,
           invalidateOnRefresh: true,
         })

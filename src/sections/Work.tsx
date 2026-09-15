@@ -42,24 +42,42 @@ export default function Work() {
           },
         )
 
-        // Each marker pops once the spine has reached it. Never from scale(0) —
-        // things that appear out of nothing read as glitches.
-        gsap.utils.toArray<HTMLElement>('[data-marker]').forEach((marker) => {
-          gsap.fromTo(
-            marker,
-            { scale: 0.4, autoAlpha: 0 },
-            {
-              scale: 1,
-              autoAlpha: 1,
-              duration: 0.45,
-              ease: 'back.out(2)',
-              scrollTrigger: { trigger: marker, start: 'top 72%', once: true },
-            },
-          )
-        })
+        // Each marker pops once the spine reaches it
+        gsap.fromTo(
+          '[data-marker]',
+          { scale: 0, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.45,
+            stagger: 0.12,
+            ease: 'back.out(2)',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '[data-spine-track]', start: 'top 72%', once: true },
+          },
+        )
 
-        // Heading drifts slightly slower than the page, which separates it from the
-        // list without needing a rule or a box.
+        // Experience items staggered entrance with clearProps
+        gsap.fromTo(
+          '[data-work-item]',
+          { y: 30, opacity: 0, scale: 0.98 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.7,
+            stagger: 0.15,
+            ease: 'ink',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '[data-spine-track]',
+              start: 'top 75%',
+              once: true,
+            },
+          },
+        )
+
+        // Heading drifts slightly slower than the page
         gsap.fromTo(
           '[data-work-head]',
           { yPercent: 12 },
@@ -91,48 +109,37 @@ export default function Work() {
           </h2>
         </div>
 
-        <div data-spine-track className="relative mt-16 pl-8 sm:pl-14">
-          <div className="absolute top-2 bottom-2 left-0 w-px bg-paper-edge sm:left-2" />
+        {/* Timeline Spine Track: Perfectly aligned dead-center line and bullet markers */}
+        <div data-spine-track className="relative mt-16 pl-8 sm:pl-10">
+          {/* Background Guide Line: fixed at x = 7px */}
+          <div className="absolute top-3 bottom-3 left-[7px] w-[2px] bg-paper-edge/70" />
 
-          {/* preserveAspectRatio="none" lets a 1×100 viewBox stretch to whatever the
-              list's height turns out to be. The box is 1 user unit wide inside a 1px
-              element, so the horizontal scale is exactly 1 and a strokeWidth of 1
-              lands as one pixel — no vectorEffect needed.
-
-              Deliberately no `vector-effect: non-scaling-stroke`: it resolves the dash
-              pattern in screen pixels, while DrawSVG computes that pattern from the
-              path's own length (100 units). The dash then repeats every 100px down a
-              1500px line instead of stretching with it, and the spine renders as a
-              row of ticks.
-
-              The height is stated outright rather than implied by `top-2 bottom-2`:
-              an <svg> is a replaced element, so pinning both edges does not stretch
-              it — with nothing else to go on it falls back to the viewBox's aspect
-              ratio and collapses to 100px tall. */}
+          {/* Scrubbed Vermillion Progress Spine: fixed at x = 7px */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 1 100"
+            viewBox="0 0 2 100"
             preserveAspectRatio="none"
-            className="absolute top-2 left-0 h-[calc(100%-1rem)] w-px sm:left-2"
+            className="absolute top-3 bottom-3 left-[7px] h-[calc(100%-1.5rem)] w-[2px] overflow-visible"
           >
             <line
               data-spine
-              x1="0.5"
+              x1="1"
               y1="0"
-              x2="0.5"
+              x2="1"
               y2="100"
-              className="stroke-ink"
-              strokeWidth={1}
+              className="stroke-vermillion"
+              strokeWidth="2"
             />
           </svg>
 
           <ol className="space-y-16">
             {experiences.map((job) => (
-              <li key={job.id || job.company} data-reveal className="relative">
+              <li key={job.id || job.company} data-work-item className="relative">
+                {/* Bullet Dot: 16px wide, centered at x = 8px (left-[-2rem] inside pl-8) */}
                 <span
                   data-marker
                   aria-hidden="true"
-                  className="absolute top-2.5 -left-8 block h-2.5 w-2.5 rounded-full bg-vermillion ring-4 ring-paper sm:-left-[1.8rem]"
+                  className="absolute -left-8 top-1.5 h-4 w-4 rounded-full bg-vermillion ring-4 ring-paper shadow-xs"
                 />
 
                 <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
