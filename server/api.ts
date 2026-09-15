@@ -237,6 +237,18 @@ apiRouter.put('/admin/profile', requireAuth, (req, res) => {
     heroCta2Label,
     heroCta2Href,
   )
+
+  if (name && typeof name === 'string') {
+    const parts = name.trim().split(/\s+/)
+    const brandFirst = parts.length > 1 ? parts.slice(0, -1).join(' ') : parts[0] || ''
+    const brandLast = parts.length > 1 ? parts[parts.length - 1] : ''
+    db.prepare(`
+      UPDATE header_settings
+      SET brand_first = ?, brand_last = ?
+      WHERE id = 1
+    `).run(brandFirst, brandLast)
+  }
+
   res.json({ message: 'Profile updated successfully' })
 })
 

@@ -6,8 +6,15 @@ export default function Home() {
   const { siteData } = useSiteData()
   const { profile, header, experiences, projects, skillGroups, studio } = siteData
 
-  const firstName = header.brandFirst || profile.name.split(' ')[0] || 'Kanchan'
-  const lastName = header.brandLast || profile.name.split(' ').slice(1).join(' ') || 'Agarwal'
+  const nameParts = (profile.name || '').trim().split(/\s+/)
+  const firstName =
+    nameParts.length > 1
+      ? nameParts.slice(0, -1).join(' ')
+      : nameParts[0] || header.brandFirst || 'Kanchan'
+  const lastName =
+    nameParts.length > 1
+      ? nameParts[nameParts.length - 1]
+      : header.brandLast || ''
   const currentJob = experiences[0]
   const featuredProjects = projects.slice(0, 2)
 

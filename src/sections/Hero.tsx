@@ -72,8 +72,15 @@ export default function Hero() {
     { scope: root, dependencies: [profile.name, profile.role, profile.tagline, header.brandFirst, header.brandLast] },
   )
 
-  const firstName = header.brandFirst || profile.name.split(' ')[0] || ''
-  const lastName = header.brandLast || profile.name.split(' ').slice(1).join(' ') || ''
+  const nameParts = (profile.name || '').trim().split(/\s+/)
+  const firstName =
+    nameParts.length > 1
+      ? nameParts.slice(0, -1).join(' ')
+      : nameParts[0] || header.brandFirst || ''
+  const lastName =
+    nameParts.length > 1
+      ? nameParts[nameParts.length - 1]
+      : header.brandLast || ''
 
   return (
     <section

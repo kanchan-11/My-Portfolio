@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { FormEvent } from 'react'
 import type { SiteData, SkillGroupItem } from '../../../types/content'
 
@@ -15,6 +15,10 @@ export default function SkillsTab({ siteData, token, onDataUpdated }: SkillsTabP
   const [newTitle, setNewTitle] = useState('')
   const [newItemsString, setNewItemsString] = useState('')
   const [msg, setMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    setSkillGroups(siteData.skillGroups)
+  }, [siteData.skillGroups])
 
   const showNotification = (text: string) => {
     setMsg(text)

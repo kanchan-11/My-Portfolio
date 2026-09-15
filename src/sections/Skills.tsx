@@ -24,21 +24,60 @@ export default function Skills() {
           trigger: root.current,
         })
 
+        const triggers: ScrollTrigger[] = []
+
         // Each group's rule is inked first, then its items come in underneath it —
         // one timeline per group so the order is stated once and the group's own
         // position on screen decides when it runs.
         gsap.utils.toArray<HTMLElement>('[data-group]').forEach((group) => {
-          gsap
-            .timeline({ scrollTrigger: { trigger: group, start: 'top 85%', once: true } })
-            .from(group.querySelector('h3'), { autoAlpha: 0, y: 14, duration: 0.5 })
-            .from(
-              group.querySelectorAll('li'),
-              { autoAlpha: 0, y: 12, duration: 0.5, stagger: 0.045 },
+          const h3 = group.querySelector('h3')
+          const lis = group.querySelectorAll('li')
+
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: group,
+              start: 'top 85%',
+              once: true,
+            },
+          })
+
+          if (h3) {
+            tl.fromTo(
+              h3,
+              { autoAlpha: 0, y: 14 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.5,
+                clearProps: 'transform,opacity,visibility',
+              },
+            )
+          }
+
+          if (lis.length > 0) {
+            tl.fromTo(
+              lis,
+              { autoAlpha: 0, y: 12 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.5,
+                stagger: 0.045,
+                clearProps: 'transform,opacity,visibility',
+              },
               '<0.12',
             )
+          }
+
+          if (tl.scrollTrigger) {
+            triggers.push(tl.scrollTrigger)
+          }
         })
 
-        return () => title.revert()
+        return () => {
+          title.revert()
+          triggers.forEach((st) => st.kill())
+        }
       })
 
       // Pinning the intro column is a desktop idea: on a phone the two columns are

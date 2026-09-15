@@ -1,7 +1,7 @@
 /** Everything the site says about Kanchan lives here, so copy edits never touch layout. */
 
 export const profile = {
-  name: 'Kanchan Agarwal',
+  name: 'Kanchan Agrawal',
   role: 'Backend & Cloud Engineer',
   location: 'Lucknow, Uttar Pradesh, India',
   email: 'agarwallkanchan29@gmail.com',

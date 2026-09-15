@@ -14,7 +14,7 @@ import {
 const defaultSiteData: SiteData = {
   header: {
     brandFirst: 'Kanchan',
-    brandLast: 'Agarwal',
+    brandLast: 'Agrawal',
     ctaLabel: 'Draw',
     ctaHref: '#/draw',
     showCta: true,
@@ -88,7 +88,7 @@ const defaultSiteData: SiteData = {
     order_index: i,
   })),
   footer: {
-    copyright: '© {year} Kanchan Agarwal',
+    copyright: '© {year} Kanchan Agrawal',
     location: fallbackProfile.location,
   },
 }

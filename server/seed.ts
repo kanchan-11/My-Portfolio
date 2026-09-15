@@ -31,7 +31,7 @@ export function seedDatabase(force = false) {
   // 1. Header
   db.prepare(`
     INSERT OR REPLACE INTO header_settings (id, brand_first, brand_last, cta_label, cta_href, show_cta)
-    VALUES (1, 'Kanchan', 'Agarwal', 'Draw', '#/draw', 1)
+    VALUES (1, 'Kanchan', 'Agrawal', 'Draw', '#/draw', 1)
   `).run()
 
   // 2. Nav links
@@ -55,7 +55,7 @@ export function seedDatabase(force = false) {
       hero_cta1_label, hero_cta1_href, hero_cta2_label, hero_cta2_href
     ) VALUES (
       1,
-      'Kanchan Agarwal',
+      'Kanchan Agrawal',
       'Backend & Cloud Engineer',
       'Lucknow, Uttar Pradesh, India',
       'agarwallkanchan29@gmail.com',
@@ -332,7 +332,7 @@ export function seedDatabase(force = false) {
   // 12. Footer
   db.prepare(`
     INSERT OR REPLACE INTO footer_settings (id, copyright, location)
-    VALUES (1, '© {year} Kanchan Agarwal', 'Lucknow, Uttar Pradesh, India')
+    VALUES (1, '© {year} Kanchan Agrawal', 'Lucknow, Uttar Pradesh, India')
   `).run()
 
   // 13. Admin user (default admin / admin123)

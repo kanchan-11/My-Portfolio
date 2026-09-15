@@ -162,7 +162,7 @@ export function getSiteData(): SiteData {
       }
     : {
         brandFirst: 'Kanchan',
-        brandLast: 'Agarwal',
+        brandLast: 'Agrawal',
         ctaLabel: 'Draw',
         ctaHref: '#/draw',
         showCta: true,
@@ -194,7 +194,7 @@ export function getSiteData(): SiteData {
         heroCta2Href: profileRow.hero_cta2_href,
       }
     : {
-        name: 'Kanchan Agarwal',
+        name: 'Kanchan Agrawal',
         role: 'Backend & Cloud Engineer',
         location: 'Lucknow, Uttar Pradesh, India',
         email: 'agarwallkanchan29@gmail.com',

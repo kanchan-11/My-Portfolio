@@ -43,7 +43,7 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
       <div className="w-full max-w-md rounded-2xl border border-paper-edge bg-paper-deep/70 p-8 shadow-xl backdrop-blur-md sm:p-10">
         <div className="mb-8 text-center">
           <a href="#top" className="display-lg text-2xl tracking-tight">
-            Kanchan <span className="italic text-vermillion">Agarwal</span>
+            Kanchan <span className="italic text-vermillion">Agrawal</span>
           </a>
           <h1 className="mt-4 font-mono text-sm tracking-widest text-vermillion uppercase">
             Admin CMS Portal

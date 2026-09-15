@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { FormEvent, ChangeEvent } from 'react'
 import type { SiteData, ProfileSettings } from '../../../types/content'
 
@@ -14,6 +14,10 @@ export default function ProfileHeroTab({ siteData, token, onDataUpdated }: Profi
   })
   const [saved, setSaved] = useState(false)
   const [uploading, setUploading] = useState(false)
+
+  useEffect(() => {
+    setFormData({ ...siteData.profile })
+  }, [siteData.profile])
 
   const handleTextChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
