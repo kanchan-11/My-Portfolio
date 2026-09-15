@@ -1,8 +1,6 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { SplitText } from 'gsap/SplitText'
 import { useSiteData } from '../context/SiteDataContext'
 import PageLayout from '../components/PageLayout'
 import Mandala from '../components/Mandala'
@@ -28,76 +26,55 @@ export default function Home() {
   const lastName =
     nameParts.length > 1
       ? nameParts[nameParts.length - 1]
-      : header.brandLast || ''
+      : (header.brandLast === 'Agarwal' ? 'Agrawal' : (header.brandLast || 'Agrawal'))
   const currentJob = experiences[0]
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
-      const splits: SplitText[] = []
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         // -----------------------------------------------------------------
-        // 1. HERO ENTRANCE: SplitText Line & Word Masked Reveal
+        // 1. HERO ENTRANCE: Reliable fromTo with clearProps
         // -----------------------------------------------------------------
-        const heroTitleSplit = SplitText.create('[data-hero-title]', {
-          type: 'lines,words',
-          mask: 'lines',
-          linesClass: 'split-line',
-          aria: 'auto',
-          autoSplit: true,
-          onSplit: (self) => {
-            return gsap
-              .timeline()
-              .from(self.words, {
-                yPercent: 120,
-                duration: 1.0,
-                stagger: 0.08,
-                ease: 'ink',
-              })
-              .from(
-                '[data-hero-badge]',
-                {
-                  scale: 0.8,
-                  opacity: 0,
-                  y: 12,
-                  duration: 0.6,
-                  ease: 'back.out(1.7)',
-                },
-                0.2,
-              )
-              .from(
-                '[data-hero-fade]',
-                {
-                  opacity: 0,
-                  y: 20,
-                  duration: 0.7,
-                  stagger: 0.08,
-                  ease: 'ink',
-                },
-                0.4,
-              )
-          },
-        })
-        splits.push(heroTitleSplit)
+        const heroTl = gsap.timeline({ defaults: { ease: 'ink' } })
 
-        // Hero Exit Parallax Scrub
+        heroTl
+          .fromTo(
+            '[data-hero-badge]',
+            { opacity: 0, y: 14, scale: 0.9 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.6, clearProps: 'transform,opacity' },
+          )
+          .fromTo(
+            '[data-hero-title]',
+            { opacity: 0, y: 24 },
+            { opacity: 1, y: 0, duration: 0.8, clearProps: 'transform,opacity' },
+            '-=0.35',
+          )
+          .fromTo(
+            '[data-hero-fade]',
+            { opacity: 0, y: 16 },
+            { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, clearProps: 'transform,opacity' },
+            '-=0.4',
+          )
+
+        // Hero Exit Parallax Scrub (starts only after scrolling 60px past top)
         if (heroRef.current) {
           gsap.to('[data-hero-copy]', {
-            yPercent: -22,
+            yPercent: -18,
             opacity: 0,
             ease: 'none',
             scrollTrigger: {
               trigger: heroRef.current,
-              start: 'top top',
-              end: 'bottom 20%',
+              start: '60px top',
+              end: 'bottom top',
               scrub: 0.5,
             },
           })
 
           gsap.to('[data-hero-mandala]', {
-            yPercent: 14,
-            scale: 1.1,
+            yPercent: 12,
+            scale: 1.06,
             ease: 'none',
             scrollTrigger: {
               trigger: heroRef.current,
@@ -114,7 +91,7 @@ export default function Home() {
             scrollTrigger: {
               trigger: heroRef.current,
               start: 'top top',
-              end: '25% top',
+              end: '20% top',
               scrub: true,
             },
           })
@@ -134,19 +111,20 @@ export default function Home() {
         }
 
         // -----------------------------------------------------------------
-        // 2. ARCHITECTURAL TELEMETRY: Staggered Cards & Live Animated Counters
+        // 2. ARCHITECTURAL TELEMETRY: Staggered Cards & Animated Counters
         // -----------------------------------------------------------------
         if (telemetryRef.current) {
           gsap.fromTo(
             '[data-telemetry-card]',
-            { y: 45, opacity: 0, scale: 0.95 },
+            { y: 35, opacity: 0, scale: 0.96 },
             {
               y: 0,
               opacity: 1,
               scale: 1,
-              duration: 0.75,
-              stagger: 0.12,
+              duration: 0.7,
+              stagger: 0.1,
               ease: 'ink',
+              clearProps: 'transform,opacity',
               scrollTrigger: {
                 trigger: telemetryRef.current,
                 start: 'top 75%',
@@ -179,18 +157,19 @@ export default function Home() {
         }
 
         // -----------------------------------------------------------------
-        // 3. CURRENT STATION: Living Inking Spine & Experience Reveal
+        // 3. CURRENT STATION: Aligned Inking Spine & Spring Bullets
         // -----------------------------------------------------------------
         if (stationRef.current) {
           gsap.fromTo(
             '[data-station-card]',
-            { y: 35, opacity: 0, scale: 0.98 },
+            { y: 32, opacity: 0, scale: 0.98 },
             {
               y: 0,
               opacity: 1,
               scale: 1,
-              duration: 0.8,
+              duration: 0.75,
               ease: 'ink',
+              clearProps: 'transform,opacity',
               scrollTrigger: {
                 trigger: stationRef.current,
                 start: 'top 80%',
@@ -199,7 +178,7 @@ export default function Home() {
             },
           )
 
-          // Vertical inking spine draws itself down as you read
+          // Vertical inking spine draws itself exactly down the center line
           gsap.fromTo(
             '[data-station-spine]',
             { drawSVG: '0% 0%' },
@@ -215,7 +194,7 @@ export default function Home() {
             },
           )
 
-          // Markers spring pop
+          // Markers spring pop directly on top of the line
           gsap.fromTo(
             '[data-station-bullet]',
             { scale: 0, opacity: 0 },
@@ -225,9 +204,10 @@ export default function Home() {
               duration: 0.45,
               stagger: 0.1,
               ease: 'back.out(2)',
+              clearProps: 'transform,opacity',
               scrollTrigger: {
-                trigger: stationRef.current,
-                start: 'top 70%',
+                trigger: '[data-station-spine-track]',
+                start: 'top 75%',
                 once: true,
               },
             },
@@ -235,7 +215,7 @@ export default function Home() {
         }
 
         // -----------------------------------------------------------------
-        // 4. SKILLS SECTION: Split Title & Group Cascades
+        // 4. SKILLS SECTION: Group Reveals
         // -----------------------------------------------------------------
         gsap.utils.toArray<HTMLElement>('[data-skill-group]').forEach((group) => {
           const h3 = group.querySelector('h3')
@@ -253,7 +233,7 @@ export default function Home() {
             tl.fromTo(
               h3,
               { opacity: 0, x: -14 },
-              { opacity: 1, x: 0, duration: 0.45, ease: 'ink' },
+              { opacity: 1, x: 0, duration: 0.45, ease: 'ink', clearProps: 'transform,opacity' },
             )
           }
 
@@ -261,14 +241,14 @@ export default function Home() {
             tl.fromTo(
               lis,
               { opacity: 0, x: -10 },
-              { opacity: 1, x: 0, duration: 0.4, stagger: 0.04, ease: 'ink' },
+              { opacity: 1, x: 0, duration: 0.4, stagger: 0.04, ease: 'ink', clearProps: 'transform,opacity' },
               '-=0.2',
             )
           }
         })
 
         // -----------------------------------------------------------------
-        // 5. STUDIO & PHILOSOPHY: SVG Inking Line & Photo Tilt
+        // 5. STUDIO & PHILOSOPHY: Smooth Image Motion & Inking
         // -----------------------------------------------------------------
         if (studioRef.current) {
           gsap.fromTo(
@@ -286,13 +266,12 @@ export default function Home() {
             },
           )
 
-          // Studio photo parallax & scale
+          // Smooth gentle vertical parallax on outer container only (no scale conflict)
           gsap.fromTo(
-            '[data-studio-img]',
-            { yPercent: 6, scale: 0.96 },
+            '[data-studio-parallax]',
+            { yPercent: 6 },
             {
               yPercent: -6,
-              scale: 1,
               ease: 'none',
               scrollTrigger: {
                 trigger: studioRef.current,
@@ -323,17 +302,18 @@ export default function Home() {
         }
 
         // -----------------------------------------------------------------
-        // 6. CONTACT CTA: Ripple Orbit & Entrance
+        // 6. CONTACT CTA: Orbit & Entrance
         // -----------------------------------------------------------------
         gsap.fromTo(
           '[data-contact-banner]',
-          { y: 35, opacity: 0, scale: 0.98 },
+          { y: 30, opacity: 0, scale: 0.98 },
           {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 0.8,
+            duration: 0.75,
             ease: 'ink',
+            clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: '#contact-section',
               start: 'top 85%',
@@ -342,7 +322,6 @@ export default function Home() {
           },
         )
 
-        // Continuous subtle orbit for background contact rings
         gsap.to('[data-contact-ripple]', {
           rotation: 360,
           ease: 'none',
@@ -351,7 +330,7 @@ export default function Home() {
         })
 
         // -----------------------------------------------------------------
-        // 7. MAGNETIC BUTTONS (Desktop fine pointer only)
+        // 7. MAGNETIC BUTTONS & SMOOTH PHOTO TILT (Desktop fine pointer only)
         // -----------------------------------------------------------------
         if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
           gsap.utils.toArray<HTMLElement>('[data-magnetic]').forEach((btn) => {
@@ -375,18 +354,18 @@ export default function Home() {
             btn.addEventListener('mouseleave', handleLeave)
           })
 
-          // 3D tactile tilt on the studio sketchbook photo
+          // 3D tactile tilt on the inner sketchbook photo card (isolated from scroll)
           const photoCard = document.querySelector<HTMLElement>('[data-studio-tilt]')
           if (photoCard) {
-            const rx = gsap.quickTo(photoCard, 'rotationX', { duration: 0.5, ease: 'power2.out' })
-            const ry = gsap.quickTo(photoCard, 'rotationY', { duration: 0.5, ease: 'power2.out' })
+            const rx = gsap.quickTo(photoCard, 'rotationX', { duration: 0.6, ease: 'power3.out' })
+            const ry = gsap.quickTo(photoCard, 'rotationY', { duration: 0.6, ease: 'power3.out' })
 
             const onPhotoMove = (e: MouseEvent) => {
               const rect = photoCard.getBoundingClientRect()
               const nx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)
               const ny = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)
-              ry(nx * 8)
-              rx(-ny * 8)
+              ry(nx * 7)
+              rx(-ny * 7)
             }
 
             const onPhotoLeave = () => {
@@ -398,23 +377,17 @@ export default function Home() {
             photoCard.addEventListener('mouseleave', onPhotoLeave)
           }
         }
-
-        ScrollTrigger.refresh()
       })
-
-      return () => {
-        splits.forEach((s) => s.revert())
-      }
     },
-    { scope: root, dependencies: [profile, header, experiences, projects, skillGroups, studio] },
+    { scope: root, dependencies: [profile.name, profile.role, profile.tagline, header.brandFirst, header.brandLast] },
   )
 
   return (
     <PageLayout>
       <div ref={root} className="relative">
-        {/* Faint Background Geometric Mandala Watermark (Floating Orbit) */}
-        <div className="pointer-events-none absolute -top-24 -right-24 z-0 hidden opacity-70 lg:block overflow-hidden">
-          <MandalaWatermark ref={watermarkRef} size={680} innerOpacity={0.06} />
+        {/* Background Geometric Mandala Watermark (Floating Orbit) */}
+        <div className="pointer-events-none absolute -top-32 -right-32 z-0 hidden opacity-40 lg:block overflow-hidden">
+          <MandalaWatermark ref={watermarkRef} size={580} innerOpacity={0.05} />
         </div>
 
         {/* =========================================================================
@@ -422,9 +395,9 @@ export default function Home() {
             ========================================================================= */}
         <section
           ref={heroRef}
-          className="relative flex min-h-[92vh] items-center px-6 pt-10 pb-20 sm:px-10 lg:px-16"
+          className="relative flex min-h-[90vh] items-center px-6 pt-8 pb-16 sm:px-10 lg:px-16"
         >
-          <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
             <div data-hero-copy>
               {/* Location & Role Pill Badge */}
               <div
@@ -432,10 +405,10 @@ export default function Home() {
                 className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-paper-deep/70 px-4 py-1.5 font-mono text-xs text-ink-soft shadow-xs"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-vermillion animate-pulse" />
-                {profile.role} · {profile.location.split(',')[0]}
+                {profile.role || 'Backend & Cloud Engineer'} · {(profile.location || 'Lucknow').split(',')[0]}
               </div>
 
-              {/* Display Headline with Masked SplitText Lines */}
+              {/* Display Headline with Apple-Tight Tracking */}
               <h1
                 data-hero-title
                 className="display-xl mt-6 text-[clamp(2.75rem,8vw,5.75rem)] font-normal tracking-tight leading-[0.98]"
@@ -448,7 +421,7 @@ export default function Home() {
                 data-hero-fade
                 className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft text-pretty"
               >
-                {profile.tagline}
+                {profile.tagline || 'I build the parts nobody sees — the APIs, the pipelines, the workflows that quietly move data at 3am.'}
               </p>
 
               {/* CTAs with active scale & magnetic cursor pull */}
@@ -460,7 +433,7 @@ export default function Home() {
                   View Exhibited Projects ↓
                 </a>
                 <a
-                  href={profile.resume}
+                  href={profile.resume || '/Kanchan-Agarwal-Resume.pdf'}
                   download
                   data-magnetic
                   className="font-mono text-xs text-ink-soft transition-colors hover:text-vermillion px-3.5 py-2.5"
@@ -473,7 +446,7 @@ export default function Home() {
             {/* Enhanced 3D Interactive Hero Mandala */}
             <div
               data-hero-mandala
-              className="mx-auto w-full max-w-[29rem] will-change-transform"
+              className="mx-auto w-full max-w-[28rem] will-change-transform"
             >
               <Mandala withChains interactive className="w-full drop-shadow-2xl" />
             </div>
@@ -482,12 +455,12 @@ export default function Home() {
           {/* Scroll Cue indicator */}
           <div
             data-scroll-cue
-            className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center gap-2 text-ink-faint"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center gap-1.5 text-ink-faint"
           >
             <span className="font-mono text-[0.65rem] uppercase tracking-widest">
               Scroll To Explore
             </span>
-            <span className="h-8 w-px bg-gradient-to-b from-ink-faint via-vermillion to-transparent animate-pulse" />
+            <span className="h-7 w-px bg-gradient-to-b from-ink-faint via-vermillion to-transparent animate-pulse" />
           </div>
         </section>
 
@@ -678,33 +651,39 @@ export default function Home() {
                   </span>
                 </div>
 
-                {/* Living Inking Spine Track */}
-                <div data-station-spine-track className="relative mt-8 pl-6 sm:pl-8">
+                {/* Living Inking Spine Track: Line and Bullet points 100% aligned on top of each other */}
+                <div data-station-spine-track className="relative mt-8">
+                  {/* Background Track Line: fixed at x = 7px */}
+                  <div className="absolute top-3 bottom-3 left-[7px] w-[2px] bg-paper-edge/70" />
+
+                  {/* Scrubbed Vermillion Progress Spine: positioned directly at x = 7px */}
                   <svg
                     aria-hidden="true"
-                    viewBox="0 0 2 200"
+                    viewBox="0 0 2 100"
                     preserveAspectRatio="none"
-                    className="absolute top-2 bottom-2 left-0 h-full w-0.5"
+                    className="absolute top-3 bottom-3 left-[7px] h-[calc(100%-1.5rem)] w-[2px] overflow-visible"
                   >
                     <line
                       data-station-spine
                       x1="1"
                       y1="0"
                       x2="1"
-                      y2="200"
+                      y2="100"
                       className="stroke-vermillion"
                       strokeWidth="2"
                     />
                   </svg>
 
-                  <ul className="space-y-4 text-base leading-relaxed text-ink-soft">
+                  {/* Bullet points and description text */}
+                  <ul className="space-y-6 pl-8">
                     {currentJob.points.slice(0, 3).map((point, idx) => (
-                      <li key={idx} className="flex items-start gap-3.5">
+                      <li key={idx} className="relative text-base leading-relaxed text-ink-soft">
+                        {/* Bullet Dot: 16px wide, centered at x = 8px (left-0, which is exactly where left-[7px] + 1px sits) */}
                         <span
                           data-station-bullet
-                          className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-vermillion ring-4 ring-paper"
+                          className="absolute -left-8 top-1.5 h-4 w-4 rounded-full bg-vermillion ring-4 ring-paper shadow-xs"
                         />
-                        <span>{point}</span>
+                        <p>{point}</p>
                       </li>
                     ))}
                   </ul>
@@ -806,17 +785,17 @@ export default function Home() {
           </svg>
 
           <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
-            {/* Sketchbook Artwork with 3D tactile tilt on desktop */}
-            <div data-studio-img className="relative will-change-transform">
+            {/* Sketchbook Artwork with smooth 3D tactile tilt on desktop */}
+            <div data-studio-parallax className="relative will-change-transform">
               <div
                 data-studio-tilt
-                style={{ transformStyle: 'preserve-3d', perspective: '1000px' }}
+                style={{ transformStyle: 'preserve-3d', perspective: '1000px', willChange: 'transform' }}
                 className="overflow-hidden rounded-2xl border border-paper-edge shadow-2xl bg-paper cursor-crosshair"
               >
                 <img
                   src={studio.photoUrl || '/mandala-art2.png'}
                   alt={studio.photoAlt || 'Mandala artwork sketchbook'}
-                  className="aspect-[3/4] w-full object-cover transition-transform duration-500"
+                  className="aspect-[3/4] w-full object-cover block"
                 />
               </div>
               <p className="eyebrow mt-3 text-xs text-center sm:text-left">

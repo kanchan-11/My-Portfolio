@@ -33,8 +33,10 @@ export default function Navbar() {
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 sm:px-10 lg:px-16">
         {/* Brand Logo */}
         <a href="#/" className="display-lg text-base whitespace-nowrap">
-          {header.brandFirst}{' '}
-          <span className="hidden italic text-vermillion sm:inline">{header.brandLast}</span>
+          {header.brandFirst || 'Kanchan'}{' '}
+          <span className="hidden italic text-vermillion sm:inline">
+            {header.brandLast === 'Agarwal' ? 'Agrawal' : (header.brandLast || 'Agrawal')}
+          </span>
         </a>
 
         {/* Desktop Navigation Links */}

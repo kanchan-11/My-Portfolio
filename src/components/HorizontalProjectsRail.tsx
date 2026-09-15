@@ -28,12 +28,17 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
         const progressBarEl = progressBar.current
         if (!rootEl || !trackEl) return
 
-        // Calculate travel distance: total width of track minus viewport, plus padding
+        // Clean up any existing trigger with this ID to prevent duplicate pin-spacers
+        ScrollTrigger.getById('horizontal-rail')?.kill(true)
+
+        // Travel distance calculation
         const getDistance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth + 96)
 
-        // Single unified master timeline for the horizontal experience
+        // Single master timeline for horizontal travel
         const tl = gsap.timeline({
+          id: 'horizontal-rail-tl',
           scrollTrigger: {
+            id: 'horizontal-rail',
             trigger: rootEl,
             pin: true,
             scrub: 1,
@@ -49,7 +54,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
           },
         })
 
-        // 1:1 ease "none" horizontal track translation
+        // Track movement (ease must be "none" for 1:1 scroll synchronization)
         tl.to(
           trackEl,
           {
@@ -59,7 +64,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
           0,
         )
 
-        // Synchronized 360 rotation of the Mandala compass HUD
+        // Mandala compass 360 rotation
         if (compassEl) {
           tl.to(
             compassEl,
@@ -71,7 +76,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
           )
         }
 
-        // Horizontal progress hairline scrub
+        // Horizontal reading progress line
         if (progressBarEl) {
           tl.to(
             progressBarEl,
@@ -83,41 +88,27 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
           )
         }
 
-        // Parallax depth on large exhibit numbers
+        // Parallax offset on large exhibit numbers
         tl.to(
           '[data-parallax-number]',
           {
-            xPercent: -35,
+            xPercent: -30,
             ease: 'none',
           },
           0,
         )
-
-        // Subtle scale & breathing on the trailing archive card
-        tl.fromTo(
-          '[data-archive-card]',
-          { scale: 0.94, opacity: 0.8 },
-          { scale: 1, opacity: 1, ease: 'none' },
-          0.6,
-        )
-
-        ScrollTrigger.refresh()
-
-        return () => {
-          tl.kill()
-        }
       })
 
-      // Mobile/Tablet: Staggered vertical ScrollTrigger entrance
+      // Mobile / Tablet vertical layout
       mm.add('(max-width: 1023px)', () => {
         gsap.utils.toArray<HTMLElement>('[data-project-card]').forEach((card) => {
           gsap.fromTo(
             card,
-            { y: 32, opacity: 0 },
+            { y: 24, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.65,
+              duration: 0.6,
               ease: 'ink',
               scrollTrigger: {
                 trigger: card,
@@ -136,9 +127,9 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
     <section
       ref={root}
       id="projects-gallery"
-      className="relative border-t border-paper-edge bg-paper-deep/30 py-20 lg:py-0 lg:h-screen lg:min-h-[640px] lg:overflow-hidden"
+      className="relative w-full border-t border-paper-edge bg-paper-deep/30 py-20 lg:py-0 lg:h-screen lg:min-h-[640px] lg:overflow-hidden"
     >
-      {/* Top Reading Progress Bar for Horizontal Rail */}
+      {/* Top Reading Progress Bar */}
       <div className="absolute top-0 inset-x-0 h-0.5 bg-paper-edge/40 z-20 hidden lg:block">
         <div
           ref={progressBar}
@@ -147,7 +138,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
         />
       </div>
 
-      {/* Pinned rail content wrapper */}
+      {/* Content wrapper */}
       <div className="relative flex h-full flex-col justify-between pt-6 pb-12 lg:pt-24 lg:pb-10">
         {/* Rail Top Header & HUD */}
         <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 sm:px-10 lg:px-16 mb-8 lg:mb-0 shrink-0">
@@ -178,7 +169,8 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
         {/* Horizontal Track Container */}
         <div
           ref={track}
-          className="flex flex-col gap-8 px-6 sm:px-10 lg:flex-row lg:flex-nowrap lg:items-center lg:gap-10 lg:px-16 will-change-transform my-auto"
+          className="flex flex-col gap-8 px-6 sm:px-10 lg:flex-row lg:flex-nowrap lg:items-center lg:gap-10 lg:px-16 my-auto"
+          style={{ willChange: 'transform' }}
         >
           {projects.map((project, idx) => (
             <article
@@ -247,8 +239,8 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
 
           {/* Trailing Finale Card linking to the full archive */}
           <div
-            data-archive-card
-            className="flex flex-col justify-center rounded-3xl border border-dashed border-vermillion/40 bg-paper/70 p-8 text-center lg:h-[54vh] lg:min-h-[380px] lg:max-h-[520px] lg:w-[30vw] lg:min-w-[320px] lg:shrink-0 lg:p-10 will-change-transform"
+            data-project-card
+            className="flex flex-col justify-center rounded-3xl border border-dashed border-vermillion/40 bg-paper/70 p-8 text-center lg:h-[54vh] lg:min-h-[380px] lg:max-h-[520px] lg:w-[30vw] lg:min-w-[320px] lg:shrink-0 lg:p-10"
           >
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-paper-deep border border-paper-edge text-vermillion shadow-xs">
               <MandalaCompass size={34} />
