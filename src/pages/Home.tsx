@@ -227,6 +227,9 @@ export default function Home() {
             },
           },
         )
+
+        // Ensure all ScrollTriggers recalculate positions after layout is ready
+        ScrollTrigger.refresh()
       })
     },
     { scope: root, dependencies: [profile, header, experiences, projects, skillGroups, studio] },
@@ -234,9 +237,9 @@ export default function Home() {
 
   return (
     <PageLayout>
-      <div ref={root} className="relative overflow-hidden">
+      <div ref={root} className="relative">
         {/* Faint Background Geometric Mandala Watermark (Floating Orbit) */}
-        <div className="pointer-events-none absolute -top-24 -right-24 z-0 hidden opacity-70 lg:block">
+        <div className="pointer-events-none absolute -top-24 -right-24 z-0 hidden opacity-70 lg:block overflow-hidden">
           <MandalaWatermark ref={watermarkRef} size={680} innerOpacity={0.06} />
         </div>
 

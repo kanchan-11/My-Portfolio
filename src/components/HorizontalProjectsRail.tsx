@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import MandalaCompass from './MandalaCompass'
 import type { ProjectItem } from '../types/content'
 
@@ -10,7 +11,6 @@ interface HorizontalProjectsRailProps {
 
 export default function HorizontalProjectsRail({ projects }: HorizontalProjectsRailProps) {
   const root = useRef<HTMLElement>(null)
-  const wrap = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const compass = useRef<SVGSVGElement>(null)
   const progressText = useRef<HTMLSpanElement>(null)
@@ -21,76 +21,73 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
 
       // Desktop Pinned Horizontal Rail
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        const rootEl = root.current
         const trackEl = track.current
-        const wrapEl = wrap.current
         const compassEl = compass.current
-        if (!trackEl || !wrapEl) return
+        if (!rootEl || !trackEl) return
 
-        // Calculate total horizontal travel distance dynamically
-        const getDistance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth + 120)
+        // Calculate travel distance: total width of track minus viewport, plus padding
+        const getDistance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth + 96)
 
-        // Horizontal rail tween - CRITICAL: ease must be "none" for 1:1 scroll mapping
-        const railTween = gsap.to(trackEl, {
-          x: () => -getDistance(),
-          ease: 'none',
+        // Single unified timeline drives both horizontal track and Mandala compass
+        // Avoids multiple competing ScrollTriggers and pinType lag
+        const tl = gsap.timeline({
           scrollTrigger: {
-            trigger: wrapEl,
+            trigger: rootEl,
             pin: true,
-            pinType: 'transform',
             scrub: 1,
             start: 'top top',
             end: () => `+=${getDistance()}`,
             invalidateOnRefresh: true,
+            anticipatePin: 1,
             onUpdate: (self) => {
               if (progressText.current) {
-                const pct = Math.round(self.progress * 100)
-                progressText.current.textContent = `${pct}%`
+                progressText.current.textContent = `${Math.round(self.progress * 100)}%`
               }
             },
           },
         })
 
-        // Spin the Mandala compass proportionally to horizontal travel
-        if (compassEl) {
-          gsap.to(compassEl, {
-            rotation: 360,
+        // 1:1 ease "none" horizontal movement
+        tl.to(
+          trackEl,
+          {
+            x: () => -getDistance(),
             ease: 'none',
-            scrollTrigger: {
-              trigger: wrapEl,
-              start: 'top top',
-              end: () => `+=${getDistance()}`,
-              scrub: 1,
+          },
+          0,
+        )
+
+        // Synchronized rotation of the Mandala compass HUD
+        if (compassEl) {
+          tl.to(
+            compassEl,
+            {
+              rotation: 360,
+              ease: 'none',
             },
-          })
+            0,
+          )
         }
 
-        // 3D Card Yaw & Perspective linked to the horizontal rail via containerAnimation
+        // Card subtle focal entrance without heavy 3D transforms that fight CSS layout
         gsap.utils.toArray<HTMLElement>('[data-project-card]').forEach((card) => {
-          gsap.fromTo(
+          tl.fromTo(
             card,
-            { rotationY: 10, scale: 0.95, opacity: 0.85 },
-            {
-              rotationY: -10,
-              scale: 1,
-              opacity: 1,
-              ease: 'none',
-              scrollTrigger: {
-                containerAnimation: railTween,
-                trigger: card,
-                start: 'left right',
-                end: 'right left',
-                scrub: true,
-              },
-            },
+            { opacity: 0.9 },
+            { opacity: 1, ease: 'none', duration: 0.2 },
+            0.1,
           )
         })
 
+        ScrollTrigger.refresh()
+
         return () => {
-          railTween.kill()
+          tl.kill()
         }
       })
 
-      // Mobile/Tablet: Vertical ScrollTrigger batch entrance for cards
+      // Mobile/Tablet: Vertical ScrollTrigger entrance
       mm.add('(max-width: 1023px)', () => {
         gsap.utils.toArray<HTMLElement>('[data-project-card]').forEach((card) => {
           gsap.fromTo(
@@ -118,16 +115,12 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
     <section
       ref={root}
       id="projects-gallery"
-      className="relative border-t border-paper-edge bg-paper-deep/30 py-20 lg:py-0"
+      className="relative border-t border-paper-edge bg-paper-deep/30 py-20 lg:py-0 lg:h-screen lg:min-h-[640px] lg:overflow-hidden"
     >
-      {/* Pinned rail container */}
-      <div
-        ref={wrap}
-        className="relative lg:flex lg:h-screen lg:flex-col lg:justify-between lg:overflow-hidden lg:py-12"
-        style={{ perspective: '1400px' }}
-      >
+      {/* Pinned rail content wrapper */}
+      <div className="relative flex h-full flex-col justify-between pt-6 pb-12 lg:pt-24 lg:pb-10">
         {/* Rail Top Header & HUD */}
-        <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 sm:px-10 lg:px-16 mb-8 lg:mb-0">
+        <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 sm:px-10 lg:px-16 mb-8 lg:mb-0 shrink-0">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-paper px-3 py-1 font-mono text-[0.7rem] text-vermillion uppercase tracking-wider">
               <span>03 / HORIZONTAL GALLERY</span>
@@ -155,15 +148,13 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
         {/* Horizontal Track Container */}
         <div
           ref={track}
-          className="flex flex-col gap-8 px-6 sm:px-10 lg:flex-row lg:flex-nowrap lg:items-center lg:gap-12 lg:px-16"
-          style={{ transformStyle: 'preserve-3d' }}
+          className="flex flex-col gap-8 px-6 sm:px-10 lg:flex-row lg:flex-nowrap lg:items-center lg:gap-10 lg:px-16 will-change-transform my-auto"
         >
           {projects.map((project, idx) => (
             <article
               key={project.id || project.name}
               data-project-card
-              className="group relative flex flex-col justify-between rounded-3xl border border-paper-edge bg-paper p-8 shadow-sm transition-all duration-300 hover:border-vermillion/40 hover:shadow-xl lg:h-[58vh] lg:w-[44vw] lg:min-w-[440px] lg:max-w-[620px] lg:shrink-0 lg:p-10"
-              style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
+              className="group relative flex flex-col justify-between rounded-3xl border border-paper-edge bg-paper p-8 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-vermillion/40 hover:shadow-xl lg:h-[54vh] lg:min-h-[380px] lg:max-h-[520px] lg:w-[42vw] lg:min-w-[420px] lg:max-w-[580px] lg:shrink-0 lg:p-10"
             >
               {/* Card Header */}
               <div>
@@ -182,16 +173,16 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
                 </div>
 
                 {/* Project Title & Blurb */}
-                <h3 className="display-lg mt-6 text-2xl sm:text-3xl text-ink group-hover:text-vermillion transition-colors">
+                <h3 className="display-lg mt-5 text-2xl sm:text-3xl text-ink group-hover:text-vermillion transition-colors">
                   {project.name}
                 </h3>
-                <p className="mt-4 text-sm leading-relaxed text-ink-soft text-pretty lg:text-base">
+                <p className="mt-3.5 text-sm leading-relaxed text-ink-soft text-pretty lg:text-base line-clamp-4">
                   {project.blurb}
                 </p>
               </div>
 
               {/* Card Footer: Tech Chips & Action Link */}
-              <div className="mt-8 pt-4 border-t border-paper-edge/60">
+              <div className="mt-6 pt-4 border-t border-paper-edge/60">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-wrap gap-1.5">
                     {project.stack.slice(0, 4).map((tech) => (
@@ -224,10 +215,10 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
           {/* Trailing Finale Card linking to the full archive */}
           <div
             data-project-card
-            className="flex flex-col justify-center rounded-3xl border border-dashed border-vermillion/40 bg-paper/60 p-8 text-center lg:h-[58vh] lg:w-[32vw] lg:min-w-[340px] lg:shrink-0 lg:p-10"
+            className="flex flex-col justify-center rounded-3xl border border-dashed border-vermillion/40 bg-paper/70 p-8 text-center lg:h-[54vh] lg:min-h-[380px] lg:max-h-[520px] lg:w-[30vw] lg:min-w-[320px] lg:shrink-0 lg:p-10"
           >
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-paper-deep border border-paper-edge text-vermillion">
-              <MandalaCompass size={36} />
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-paper-deep border border-paper-edge text-vermillion">
+              <MandalaCompass size={34} />
             </div>
             <h3 className="display-lg text-2xl text-ink">Comprehensive Index</h3>
             <p className="mt-2 text-xs text-ink-soft leading-relaxed max-w-xs mx-auto">
@@ -242,7 +233,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
         </div>
 
         {/* Rail Bottom Cue */}
-        <div className="hidden lg:flex mx-auto w-full max-w-7xl items-center justify-between px-6 sm:px-10 lg:px-16 font-mono text-[0.68rem] text-ink-faint">
+        <div className="hidden lg:flex mx-auto w-full max-w-7xl items-center justify-between px-6 sm:px-10 lg:px-16 font-mono text-[0.68rem] text-ink-faint shrink-0">
           <span className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-vermillion" />
             Scroll vertically to traverse horizontal gallery
