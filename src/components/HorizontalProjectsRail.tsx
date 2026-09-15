@@ -14,6 +14,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
   const track = useRef<HTMLDivElement>(null)
   const compass = useRef<SVGSVGElement>(null)
   const progressText = useRef<HTMLSpanElement>(null)
+  const progressBar = useRef<HTMLDivElement>(null)
 
   useGSAP(
     () => {
@@ -24,13 +25,13 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
         const rootEl = root.current
         const trackEl = track.current
         const compassEl = compass.current
+        const progressBarEl = progressBar.current
         if (!rootEl || !trackEl) return
 
         // Calculate travel distance: total width of track minus viewport, plus padding
         const getDistance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth + 96)
 
-        // Single unified timeline drives both horizontal track and Mandala compass
-        // Avoids multiple competing ScrollTriggers and pinType lag
+        // Single unified master timeline for the horizontal experience
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: rootEl,
@@ -48,7 +49,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
           },
         })
 
-        // 1:1 ease "none" horizontal movement
+        // 1:1 ease "none" horizontal track translation
         tl.to(
           trackEl,
           {
@@ -58,7 +59,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
           0,
         )
 
-        // Synchronized rotation of the Mandala compass HUD
+        // Synchronized 360 rotation of the Mandala compass HUD
         if (compassEl) {
           tl.to(
             compassEl,
@@ -70,15 +71,35 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
           )
         }
 
-        // Card subtle focal entrance without heavy 3D transforms that fight CSS layout
-        gsap.utils.toArray<HTMLElement>('[data-project-card]').forEach((card) => {
-          tl.fromTo(
-            card,
-            { opacity: 0.9 },
-            { opacity: 1, ease: 'none', duration: 0.2 },
-            0.1,
+        // Horizontal progress hairline scrub
+        if (progressBarEl) {
+          tl.to(
+            progressBarEl,
+            {
+              scaleX: 1,
+              ease: 'none',
+            },
+            0,
           )
-        })
+        }
+
+        // Parallax depth on large exhibit numbers
+        tl.to(
+          '[data-parallax-number]',
+          {
+            xPercent: -35,
+            ease: 'none',
+          },
+          0,
+        )
+
+        // Subtle scale & breathing on the trailing archive card
+        tl.fromTo(
+          '[data-archive-card]',
+          { scale: 0.94, opacity: 0.8 },
+          { scale: 1, opacity: 1, ease: 'none' },
+          0.6,
+        )
 
         ScrollTrigger.refresh()
 
@@ -87,16 +108,16 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
         }
       })
 
-      // Mobile/Tablet: Vertical ScrollTrigger entrance
+      // Mobile/Tablet: Staggered vertical ScrollTrigger entrance
       mm.add('(max-width: 1023px)', () => {
         gsap.utils.toArray<HTMLElement>('[data-project-card]').forEach((card) => {
           gsap.fromTo(
             card,
-            { y: 30, opacity: 0 },
+            { y: 32, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.6,
+              duration: 0.65,
               ease: 'ink',
               scrollTrigger: {
                 trigger: card,
@@ -117,6 +138,15 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
       id="projects-gallery"
       className="relative border-t border-paper-edge bg-paper-deep/30 py-20 lg:py-0 lg:h-screen lg:min-h-[640px] lg:overflow-hidden"
     >
+      {/* Top Reading Progress Bar for Horizontal Rail */}
+      <div className="absolute top-0 inset-x-0 h-0.5 bg-paper-edge/40 z-20 hidden lg:block">
+        <div
+          ref={progressBar}
+          className="h-full w-full bg-vermillion origin-left scale-x-0"
+          style={{ willChange: 'transform' }}
+        />
+      </div>
+
       {/* Pinned rail content wrapper */}
       <div className="relative flex h-full flex-col justify-between pt-6 pb-12 lg:pt-24 lg:pb-10">
         {/* Rail Top Header & HUD */}
@@ -154,13 +184,16 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
             <article
               key={project.id || project.name}
               data-project-card
-              className="group relative flex flex-col justify-between rounded-3xl border border-paper-edge bg-paper p-8 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-vermillion/40 hover:shadow-xl lg:h-[54vh] lg:min-h-[380px] lg:max-h-[520px] lg:w-[42vw] lg:min-w-[420px] lg:max-w-[580px] lg:shrink-0 lg:p-10"
+              className="group relative flex flex-col justify-between rounded-3xl border border-paper-edge bg-paper p-8 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-vermillion/40 hover:shadow-xl lg:h-[54vh] lg:min-h-[380px] lg:max-h-[520px] lg:w-[42vw] lg:min-w-[420px] lg:max-w-[580px] lg:shrink-0 lg:p-10 overflow-hidden"
             >
               {/* Card Header */}
               <div>
                 <div className="flex items-baseline justify-between border-b border-paper-edge/70 pb-4">
                   <div className="flex items-baseline gap-3">
-                    <span className="font-serif text-3xl sm:text-4xl text-paper-edge group-hover:text-vermillion/70 transition-colors">
+                    <span
+                      data-parallax-number
+                      className="font-serif text-3xl sm:text-5xl text-paper-edge group-hover:text-vermillion/70 transition-colors inline-block will-change-transform"
+                    >
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <span className="font-mono text-xs tracking-wider text-ink-faint">
@@ -188,7 +221,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
                     {project.stack.slice(0, 4).map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-full border border-paper-edge/80 bg-paper-deep/60 px-2.5 py-0.5 font-mono text-[0.7rem] text-ink-soft"
+                        className="rounded-full border border-paper-edge/80 bg-paper-deep/60 px-2.5 py-0.5 font-mono text-[0.7rem] text-ink-soft group-hover:border-vermillion/30 transition-colors"
                       >
                         {tech}
                       </span>
@@ -214,10 +247,10 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
 
           {/* Trailing Finale Card linking to the full archive */}
           <div
-            data-project-card
-            className="flex flex-col justify-center rounded-3xl border border-dashed border-vermillion/40 bg-paper/70 p-8 text-center lg:h-[54vh] lg:min-h-[380px] lg:max-h-[520px] lg:w-[30vw] lg:min-w-[320px] lg:shrink-0 lg:p-10"
+            data-archive-card
+            className="flex flex-col justify-center rounded-3xl border border-dashed border-vermillion/40 bg-paper/70 p-8 text-center lg:h-[54vh] lg:min-h-[380px] lg:max-h-[520px] lg:w-[30vw] lg:min-w-[320px] lg:shrink-0 lg:p-10 will-change-transform"
           >
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-paper-deep border border-paper-edge text-vermillion">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-paper-deep border border-paper-edge text-vermillion shadow-xs">
               <MandalaCompass size={34} />
             </div>
             <h3 className="display-lg text-2xl text-ink">Comprehensive Index</h3>
