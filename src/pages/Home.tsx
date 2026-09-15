@@ -12,8 +12,11 @@ export default function Home() {
   const heroRef = useRef<HTMLElement>(null)
   const telemetryRef = useRef<HTMLElement>(null)
   const stationRef = useRef<HTMLElement>(null)
+  const skillsRef = useRef<HTMLElement>(null)
   const studioRef = useRef<HTMLElement>(null)
+  const contactRef = useRef<HTMLElement>(null)
   const watermarkRef = useRef<SVGSVGElement>(null)
+  const studioWatermarkRef = useRef<SVGSVGElement>(null)
 
   const { siteData } = useSiteData()
   const { profile, header, experiences, projects, skillGroups, studio } = siteData
@@ -215,40 +218,81 @@ export default function Home() {
         }
 
         // -----------------------------------------------------------------
-        // 4. SKILLS SECTION: Group Reveals
+        // 4. SKILLS SECTION: Inking Line, Header Reveal, & Card Stagger
         // -----------------------------------------------------------------
-        gsap.utils.toArray<HTMLElement>('[data-skill-group]').forEach((group) => {
-          const h3 = group.querySelector('h3')
-          const lis = group.querySelectorAll('li')
-
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: group,
-              start: 'top 85%',
-              once: true,
+        if (skillsRef.current) {
+          gsap.fromTo(
+            '[data-skills-line]',
+            { drawSVG: '0% 0%' },
+            {
+              drawSVG: '0% 100%',
+              ease: 'none',
+              scrollTrigger: {
+                trigger: skillsRef.current,
+                start: 'top 85%',
+                end: 'top 45%',
+                scrub: 0.5,
+              },
             },
-          })
+          )
 
-          if (h3) {
-            tl.fromTo(
-              h3,
-              { opacity: 0, x: -14 },
-              { opacity: 1, x: 0, duration: 0.45, ease: 'ink', clearProps: 'transform,opacity' },
-            )
-          }
+          gsap.fromTo(
+            '[data-skills-head]',
+            { y: 24, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.7,
+              ease: 'ink',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: skillsRef.current,
+                start: 'top 80%',
+                once: true,
+              },
+            },
+          )
 
-          if (lis.length) {
-            tl.fromTo(
-              lis,
-              { opacity: 0, x: -10 },
-              { opacity: 1, x: 0, duration: 0.4, stagger: 0.04, ease: 'ink', clearProps: 'transform,opacity' },
-              '-=0.2',
-            )
-          }
-        })
+          gsap.fromTo(
+            '[data-skill-group]',
+            { y: 35, opacity: 0, scale: 0.96 },
+            {
+              y: 0,
+              opacity: 1,
+              scale: 1,
+              duration: 0.65,
+              stagger: 0.08,
+              ease: 'ink',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: skillsRef.current,
+                start: 'top 75%',
+                once: true,
+              },
+            },
+          )
+
+          gsap.fromTo(
+            '[data-skill-bullet]',
+            { scale: 0, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.35,
+              stagger: 0.02,
+              ease: 'back.out(2)',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: skillsRef.current,
+                start: 'top 70%',
+                once: true,
+              },
+            },
+          )
+        }
 
         // -----------------------------------------------------------------
-        // 5. STUDIO & PHILOSOPHY: Smooth Image Motion & Inking
+        // 5. STUDIO & PHILOSOPHY: Smooth Image Motion, Inking & Copy Stagger
         // -----------------------------------------------------------------
         if (studioRef.current) {
           gsap.fromTo(
@@ -299,33 +343,97 @@ export default function Home() {
               },
             },
           )
+
+          // Studio Copy reveals: badge, headline, paragraphs, action links
+          const studioTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: studioRef.current,
+              start: 'top 75%',
+              once: true,
+            },
+          })
+
+          studioTl
+            .fromTo(
+              '[data-studio-badge]',
+              { opacity: 0, scale: 0.85 },
+              { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.7)', clearProps: 'transform,opacity' },
+            )
+            .fromTo(
+              '[data-studio-title]',
+              { opacity: 0, y: 24 },
+              { opacity: 1, y: 0, duration: 0.7, ease: 'ink', clearProps: 'transform,opacity' },
+              '-=0.3',
+            )
+            .fromTo(
+              '[data-studio-p]',
+              { opacity: 0, y: 18 },
+              { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'ink', clearProps: 'transform,opacity' },
+              '-=0.35',
+            )
+            .fromTo(
+              '[data-studio-actions]',
+              { opacity: 0, y: 14 },
+              { opacity: 1, y: 0, duration: 0.5, ease: 'ink', clearProps: 'transform,opacity' },
+              '-=0.2',
+            )
+
+          if (studioWatermarkRef.current) {
+            gsap.to(studioWatermarkRef.current, {
+              rotation: 120,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: studioRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1,
+              },
+            })
+          }
         }
 
         // -----------------------------------------------------------------
-        // 6. CONTACT CTA: Orbit & Entrance
+        // 6. CONTACT CTA: Orbit & Staggered Reveal
         // -----------------------------------------------------------------
-        gsap.fromTo(
-          '[data-contact-banner]',
-          { y: 30, opacity: 0, scale: 0.98 },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.75,
-            ease: 'ink',
-            clearProps: 'transform,opacity',
+        if (contactRef.current) {
+          const contactTl = gsap.timeline({
             scrollTrigger: {
-              trigger: '#contact-section',
-              start: 'top 85%',
+              trigger: contactRef.current,
+              start: 'top 80%',
               once: true,
             },
-          },
-        )
+          })
+
+          contactTl
+            .fromTo(
+              '[data-contact-banner]',
+              { y: 32, opacity: 0, scale: 0.97 },
+              { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'ink', clearProps: 'transform,opacity' },
+            )
+            .fromTo(
+              '[data-contact-badge]',
+              { opacity: 0, scale: 0.85 },
+              { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.7)', clearProps: 'transform,opacity' },
+              '-=0.4',
+            )
+            .fromTo(
+              '[data-contact-title]',
+              { opacity: 0, y: 20 },
+              { opacity: 1, y: 0, duration: 0.65, ease: 'ink', clearProps: 'transform,opacity' },
+              '-=0.3',
+            )
+            .fromTo(
+              '[data-contact-buttons]',
+              { opacity: 0, y: 14 },
+              { opacity: 1, y: 0, duration: 0.5, ease: 'ink', clearProps: 'transform,opacity' },
+              '-=0.3',
+            )
+        }
 
         gsap.to('[data-contact-ripple]', {
           rotation: 360,
           ease: 'none',
-          duration: 35,
+          duration: 40,
           repeat: -1,
         })
 
@@ -710,9 +818,30 @@ export default function Home() {
         {/* =========================================================================
             STAGE 5: TOOLKIT & ENGINEERING COMPETENCIES (PARCHMENT CANVAS)
             ========================================================================= */}
-        <section id="skills-section" className="px-6 py-24 sm:px-10 lg:px-16 border-t border-paper-edge">
+        <section
+          ref={skillsRef}
+          id="skills-section"
+          className="relative px-6 py-24 sm:px-10 lg:px-16 border-t border-paper-edge overflow-hidden"
+        >
+          {/* Scrubbed inking line SVG that draws across on scroll */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 4"
+            className="absolute top-0 left-0 w-full h-1 overflow-visible pointer-events-none"
+          >
+            <line
+              data-skills-line
+              x1="0"
+              y1="2"
+              x2="1200"
+              y2="2"
+              className="stroke-vermillion"
+              strokeWidth="2"
+            />
+          </svg>
+
           <div className="mx-auto max-w-6xl">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-12">
+            <div data-skills-head className="flex flex-wrap items-end justify-between gap-4 mb-12">
               <div>
                 <p className="font-mono text-xs tracking-wider text-vermillion uppercase">
                   04 / TOOLKIT & ARCHITECTURE
@@ -744,7 +873,7 @@ export default function Home() {
                   <ul className="mt-4 space-y-2">
                     {group.items.slice(0, 5).map((item) => (
                       <li key={item} className="text-sm text-ink-soft flex items-center gap-2.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-ink-faint/60" />
+                        <span data-skill-bullet className="h-1.5 w-1.5 rounded-full bg-ink-faint/60" />
                         {item}
                       </li>
                     ))}
@@ -767,6 +896,11 @@ export default function Home() {
           ref={studioRef}
           className="relative bg-paper-deep/60 px-6 py-28 sm:px-10 lg:px-16 border-t border-paper-edge overflow-hidden"
         >
+          {/* Subtle Rotating Watermark Mandala in Studio Background */}
+          <div className="pointer-events-none absolute -right-28 -bottom-28 z-0 hidden lg:block opacity-[0.06] overflow-hidden select-none">
+            <MandalaWatermark ref={studioWatermarkRef} size={460} innerOpacity={0.06} />
+          </div>
+
           {/* Scrubbed inking line SVG that draws itself on scroll */}
           <svg
             aria-hidden="true"
@@ -784,7 +918,7 @@ export default function Home() {
             />
           </svg>
 
-          <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
+          <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
             {/* Sketchbook Artwork with smooth 3D tactile tilt on desktop */}
             <div data-studio-parallax className="relative will-change-transform">
               <div
@@ -804,20 +938,23 @@ export default function Home() {
             </div>
 
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-paper px-3 py-1 font-mono text-[0.7rem] text-vermillion uppercase tracking-wider">
+              <div
+                data-studio-badge
+                className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-paper px-3 py-1 font-mono text-[0.7rem] text-vermillion uppercase tracking-wider"
+              >
                 05 / CREATIVE PHILOSOPHY
               </div>
 
-              <h2 className="display-lg mt-4 text-3xl sm:text-5xl leading-tight">
+              <h2 data-studio-title className="display-lg mt-4 text-3xl sm:text-5xl leading-tight">
                 The other thing I do with a fine tip
               </h2>
 
-              <p className="mt-6 text-base leading-relaxed text-ink-soft sm:text-lg">
+              <p data-studio-p className="mt-6 text-base leading-relaxed text-ink-soft sm:text-lg">
                 {studio.paragraphs[0] ||
                   'A mandala is thousands of small marks that have to agree with each other. No single stroke is interesting. Skip one and the ring is wrong four hours later, and you cannot undo ink.'}
               </p>
 
-              <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+              <p data-studio-p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
                 {studio.paragraphs[1] ||
                   'That is roughly the job description for backend work. Nobody opens an app to admire a service layer. They notice the one place the data went missing. So I build the same way I draw.'}
               </p>
@@ -847,7 +984,7 @@ export default function Home() {
                 </span>
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-4">
+              <div data-studio-actions className="mt-6 flex flex-wrap gap-4">
                 <a href="#/studio" data-magnetic className="btn btn-solid text-xs">
                   Read Studio & Philosophy Essay →
                 </a>
@@ -862,7 +999,11 @@ export default function Home() {
         {/* =========================================================================
             STAGE 7: INITIATE CONVERSATION CTA (APPLE-STYLE ACTION STAGE)
             ========================================================================= */}
-        <section id="contact-section" className="relative px-6 py-24 sm:px-10 lg:px-16 border-t border-paper-edge overflow-hidden">
+        <section
+          ref={contactRef}
+          id="contact-section"
+          className="relative px-6 py-24 sm:px-10 lg:px-16 border-t border-paper-edge overflow-hidden"
+        >
           {/* Subtle Concentric Orbit Circles in Background */}
           <svg
             data-contact-ripple
@@ -880,15 +1021,15 @@ export default function Home() {
             data-contact-banner
             className="relative z-10 mx-auto max-w-6xl rounded-3xl border border-paper-edge bg-paper p-10 sm:p-16 text-center shadow-xs"
           >
-            <p className="font-mono text-xs uppercase tracking-widest text-vermillion">
+            <p data-contact-badge className="font-mono text-xs uppercase tracking-widest text-vermillion">
               06 / INITIATE CONVERSATION
             </p>
-            <h2 className="display-lg mt-4 text-3xl sm:text-5xl max-w-2xl mx-auto leading-tight">
+            <h2 data-contact-title className="display-lg mt-4 text-3xl sm:text-5xl max-w-2xl mx-auto leading-tight">
               Open to backend and full-stack engineering roles.{' '}
               <span className="italic text-vermillion">Say hello.</span>
             </h2>
 
-            <div className="mt-9 flex flex-wrap justify-center gap-4">
+            <div data-contact-buttons className="mt-9 flex flex-wrap justify-center gap-4">
               <a href={`mailto:${profile.email}`} data-magnetic className="btn btn-solid text-sm">
                 {profile.email}
               </a>
