@@ -10,7 +10,6 @@ export default function ContactPage() {
   const { contact, profile, socialLinks } = siteData
 
   const email = contact.email || profile.email
-  const phone = contact.phone || profile.phone
 
   useGSAP(
     () => {
@@ -169,15 +168,6 @@ export default function ContactPage() {
                       className="btn btn-solid text-sm transition-colors"
                     >
                       {email}
-                    </a>
-                  )}
-                  {phone && (
-                    <a
-                      href={`tel:${phone.replace(/\s/g, '')}`}
-                      data-magnetic
-                      className="btn btn-outline text-sm transition-colors"
-                    >
-                      {phone}
                     </a>
                   )}
                 </div>

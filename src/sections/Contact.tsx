@@ -11,7 +11,6 @@ export default function Contact() {
   const { contact, socialLinks, profile } = siteData
 
   const email = contact.email || profile.email
-  const phone = contact.phone || profile.phone
 
   useGSAP(
     () => {
@@ -65,11 +64,6 @@ export default function Contact() {
           {email && (
             <a href={`mailto:${email}`} className="btn btn-solid">
               {email}
-            </a>
-          )}
-          {phone && (
-            <a href={`tel:${phone.replace(/\s/g, '')}`} className="btn btn-outline">
-              {phone}
             </a>
           )}
         </div>

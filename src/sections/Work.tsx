@@ -110,11 +110,11 @@ export default function Work() {
         </div>
 
         {/* Timeline Spine Track: Perfectly aligned dead-center line and bullet markers */}
-        <div data-spine-track className="relative mt-16 pl-8 sm:pl-10">
-          {/* Background Guide Line: fixed at x = 7px */}
+        <div data-spine-track className="relative mt-16">
+          {/* Background Guide Line: fixed at x = 7px (center at 8px) */}
           <div className="absolute top-3 bottom-3 left-[7px] w-[2px] bg-paper-edge/70" />
 
-          {/* Scrubbed Vermillion Progress Spine: fixed at x = 7px */}
+          {/* Scrubbed Vermillion Progress Spine: fixed at x = 7px (center at 8px) */}
           <svg
             aria-hidden="true"
             viewBox="0 0 2 100"
@@ -132,10 +132,10 @@ export default function Work() {
             />
           </svg>
 
-          <ol className="space-y-16">
+          <ol className="space-y-16 pl-8">
             {experiences.map((job) => (
               <li key={job.id || job.company} data-work-item className="relative">
-                {/* Bullet Dot: 16px wide, centered at x = 8px (left-[-2rem] inside pl-8) */}
+                {/* Bullet Dot: 16px wide, centered at x = 8px (-left-8 pulls back 32px inside pl-8 => left edge at 0px => center at 8px) */}
                 <span
                   data-marker
                   aria-hidden="true"

@@ -577,6 +577,7 @@ export default function Home() {
             ========================================================================= */}
         <section
           ref={telemetryRef}
+          data-dark-surface="true"
           className="relative border-y border-ink/40 bg-[#16130f] text-[#f6f1e7] px-6 py-20 sm:px-10 lg:px-16"
         >
           {/* Subtle geometric grid backdrop */}

@@ -5,7 +5,7 @@ export const profile = {
   role: 'Backend & Cloud Engineer',
   location: 'Lucknow, Uttar Pradesh, India',
   email: 'agarwallkanchan29@gmail.com',
-  phone: '+91 63869 36152',
+  phone: '',
   site: 'https://me.kanchan.online',
   resume: '/Kanchan-Agarwal-Resume.pdf',
   tagline:

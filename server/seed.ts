@@ -59,7 +59,7 @@ export function seedDatabase(force = false) {
       'Backend & Cloud Engineer',
       'Lucknow, Uttar Pradesh, India',
       'agarwallkanchan29@gmail.com',
-      '+91 63869 36152',
+      '',
       'https://me.kanchan.online',
       '/Kanchan-Agarwal-Resume.pdf',
       'I build the parts nobody sees — the APIs, the pipelines, the workflows that quietly move data at 3am.',
@@ -310,7 +310,7 @@ export function seedDatabase(force = false) {
       'Open to backend and full-stack roles.',
       'Say hello.',
       'agarwallkanchan29@gmail.com',
-      '+91 63869 36152'
+      ''
     )
   `).run()
 

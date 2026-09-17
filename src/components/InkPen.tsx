@@ -59,20 +59,29 @@ export default function InkPen() {
       ctx.stroke()
     }
 
-    const draw = () => {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
-      if (!strokes.length) return
+    const LIGHT_PALETTE = {
+      stroke: '#16130f', // deep charcoal pigment ink
+      eye: '#d93a20',    // vermillion red eye
+      lineWidth: 1.1,
+    }
 
-      ctx.lineWidth = 1.1
+    const DARK_PALETTE = {
+      stroke: '#f6f1e7', // warm ivory parchment gel ink
+      eye: '#ff5a36',    // luminous vermillion eye
+      lineWidth: 1.15,
+    }
+
+    const renderStrokes = (palette: typeof LIGHT_PALETTE) => {
+      ctx.lineWidth = palette.lineWidth
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
+      ctx.strokeStyle = palette.stroke
+      ctx.fillStyle = palette.eye
 
       for (const stroke of strokes) {
         ctx.globalAlpha = stroke.alpha
-        ctx.strokeStyle = '#16130f'
 
-        // The red eye at the centre, the way every one of her drawings starts.
-        ctx.fillStyle = '#d93a20'
+        // The center eye, the anchor of the rosette
         ctx.beginPath()
         ctx.arc(stroke.anchor[0], stroke.anchor[1], 3, 0, Math.PI * 2)
         ctx.fill()
@@ -84,13 +93,89 @@ export default function InkPen() {
           ctx.translate(stroke.anchor[0], stroke.anchor[1])
           ctx.rotate((i * Math.PI * 2) / SYMMETRY)
           trace(stroke.points)
-          // The mirror is what makes each wedge symmetrical about its own spoke;
-          // without it the rosette spirals instead of resolving.
+          // The mirror is what makes each wedge symmetrical about its own spoke
           ctx.scale(-1, 1)
           trace(stroke.points)
           ctx.restore()
         }
       }
+    }
+
+    const getDarkRects = (): DOMRect[] => {
+      const rects: DOMRect[] = []
+      // 1. Explicitly marked dark surfaces (e.g., Telemetry section)
+      const explicit = document.querySelectorAll<HTMLElement>('[data-dark-surface], [data-theme="dark"]')
+      explicit.forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth) {
+          rects.push(r)
+        }
+      })
+
+      // 2. Any section/container on screen whose computed background luminance is dark
+      const candidates = document.querySelectorAll<HTMLElement>('section, footer, [role="dialog"]')
+      candidates.forEach((el) => {
+        if (el.hasAttribute('data-dark-surface') || el.hasAttribute('data-theme')) return
+        const bg = window.getComputedStyle(el).backgroundColor
+        if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+          const match = bg.match(/\d+/g)
+          if (match && match.length >= 3) {
+            const r = Number(match[0])
+            const g = Number(match[1])
+            const b = Number(match[2])
+            const a = match.length >= 4 ? Number(match[3]) : 1
+            if (a > 0.4) {
+              const luminance = 0.299 * r + 0.587 * g + 0.114 * b
+              if (luminance < 110) {
+                const rect = el.getBoundingClientRect()
+                if (rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth) {
+                  rects.push(rect)
+                }
+              }
+            }
+          }
+        }
+      })
+
+      return rects
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+      if (!strokes.length) return
+
+      const darkRects = getDarkRects()
+
+      // If no dark surface is currently on screen, render single light pass
+      if (!darkRects.length) {
+        renderStrokes(LIGHT_PALETTE)
+        ctx.globalAlpha = 1
+        return
+      }
+
+      const w = window.innerWidth
+      const h = window.innerHeight
+
+      // PASS 1: Light areas (everything EXCEPT dark rects, cut out via evenodd)
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(0, 0, w, h)
+      for (const r of darkRects) {
+        ctx.rect(r.left, r.top, r.width, r.height)
+      }
+      ctx.clip('evenodd')
+      renderStrokes(LIGHT_PALETTE)
+      ctx.restore()
+
+      // PASS 2: Dark areas (only inside dark rects)
+      ctx.save()
+      ctx.beginPath()
+      for (const r of darkRects) {
+        ctx.rect(r.left, r.top, r.width, r.height)
+      }
+      ctx.clip()
+      renderStrokes(DARK_PALETTE)
+      ctx.restore()
 
       ctx.globalAlpha = 1
     }

@@ -198,7 +198,7 @@ export function getSiteData(): SiteData {
         role: 'Backend & Cloud Engineer',
         location: 'Lucknow, Uttar Pradesh, India',
         email: 'agarwallkanchan29@gmail.com',
-        phone: '+91 63869 36152',
+        phone: '',
         site: 'https://me.kanchan.online',
         resume: '/Kanchan-Agarwal-Resume.pdf',
         tagline:
@@ -294,7 +294,7 @@ export function getSiteData(): SiteData {
         headingPrefix: 'Open to backend and full-stack roles.',
         headingHighlight: 'Say hello.',
         email: 'agarwallkanchan29@gmail.com',
-        phone: '+91 63869 36152',
+        phone: '',
       }
 
   const socialRows = db.prepare('SELECT * FROM social_links ORDER BY order_index ASC').all() as any[]
