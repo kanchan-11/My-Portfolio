@@ -4,9 +4,10 @@ import type { FormEvent } from 'react'
 interface SettingsTabProps {
   token: string
   onDataUpdated: () => void
+  onNavigateTab?: (tab: string) => void
 }
 
-export default function SettingsTab({ token, onDataUpdated }: SettingsTabProps) {
+export default function SettingsTab({ token, onDataUpdated, onNavigateTab }: SettingsTabProps) {
   // Password state
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -154,6 +155,27 @@ export default function SettingsTab({ token, onDataUpdated }: SettingsTabProps) 
             {savingPass ? 'Updating...' : 'Update Password'}
           </button>
         </form>
+      </div>
+
+      {/* Backup & Restore Shortcut */}
+      <div className="rounded-2xl border border-paper-edge bg-paper p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="display-lg text-xl">Site Backup & Restore</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              Download your complete portfolio data as a portable ZIP archive with page-specific JSONs, or restore from an existing backup.
+            </p>
+          </div>
+          {onNavigateTab && (
+            <button
+              type="button"
+              onClick={() => onNavigateTab('backup-restore')}
+              className="rounded-full bg-ink px-5 py-2 font-mono text-xs font-semibold tracking-wider text-paper uppercase transition-colors hover:bg-vermillion cursor-pointer"
+            >
+              Open Backup & Restore →
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Database Reset / Seed Management */}

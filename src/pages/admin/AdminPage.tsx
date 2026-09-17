@@ -11,6 +11,7 @@ import CertsEduTab from './tabs/CertsEduTab'
 import StudioTab from './tabs/StudioTab'
 import ContactTab from './tabs/ContactTab'
 import FooterTab from './tabs/FooterTab'
+import BackupRestoreTab from './tabs/BackupRestoreTab'
 import SettingsTab from './tabs/SettingsTab'
 
 type TabKey =
@@ -24,6 +25,7 @@ type TabKey =
   | 'studio'
   | 'contact'
   | 'footer'
+  | 'backup-restore'
   | 'settings'
 
 interface TabItem {
@@ -43,6 +45,7 @@ const TABS: TabItem[] = [
   { id: 'studio', label: 'Studio & Art', icon: '🎨' },
   { id: 'contact', label: 'Contact & Socials', icon: '📬' },
   { id: 'footer', label: 'Footer', icon: '🦶' },
+  { id: 'backup-restore', label: 'Backup & Restore', icon: '💾' },
   { id: 'settings', label: 'Settings & Security', icon: '⚙️' },
 ]
 
@@ -225,8 +228,15 @@ export default function AdminPage() {
           {activeTab === 'footer' && (
             <FooterTab siteData={siteData} token={token} onDataUpdated={refresh} />
           )}
+          {activeTab === 'backup-restore' && (
+            <BackupRestoreTab siteData={siteData} token={token} onDataUpdated={refresh} />
+          )}
           {activeTab === 'settings' && (
-            <SettingsTab token={token} onDataUpdated={refresh} />
+            <SettingsTab
+              token={token}
+              onDataUpdated={refresh}
+              onNavigateTab={(t) => setActiveTab(t as TabKey)}
+            />
           )}
         </main>
       </div>

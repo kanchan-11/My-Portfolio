@@ -331,3 +331,219 @@ export function getSiteData(): SiteData {
     footer,
   }
 }
+
+export interface RestoreResult {
+  header: boolean
+  navLinks: number
+  profile: boolean
+  experiences: number
+  projects: number
+  skillGroups: number
+  certifications: number
+  education: number
+  studio: boolean
+  contact: boolean
+  socialLinks: number
+  footer: boolean
+}
+
+export function restoreSiteData(data: Partial<SiteData>): RestoreResult {
+  const result: RestoreResult = {
+    header: false,
+    navLinks: 0,
+    profile: false,
+    experiences: 0,
+    projects: 0,
+    skillGroups: 0,
+    certifications: 0,
+    education: 0,
+    studio: false,
+    contact: false,
+    socialLinks: 0,
+    footer: false,
+  }
+
+  db.exec('BEGIN TRANSACTION;')
+  try {
+    if (data.header) {
+      db.prepare(`
+        INSERT OR REPLACE INTO header_settings (id, brand_first, brand_last, cta_label, cta_href, show_cta)
+        VALUES (1, ?, ?, ?, ?, ?)
+      `).run(
+        data.header.brandFirst ?? 'Kanchan',
+        data.header.brandLast ?? 'Agrawal',
+        data.header.ctaLabel ?? 'Draw',
+        data.header.ctaHref ?? '/draw',
+        data.header.showCta ? 1 : 0,
+      )
+      result.header = true
+    }
+
+    if (Array.isArray(data.navLinks)) {
+      db.exec('DELETE FROM nav_links;')
+      const insert = db.prepare('INSERT INTO nav_links (id, label, href, order_index) VALUES (?, ?, ?, ?)')
+      data.navLinks.forEach((nl, index) => {
+        const id = nl.id || `nav-${Date.now()}-${index}`
+        const order = typeof nl.order_index === 'number' ? nl.order_index : index
+        insert.run(id, nl.label, nl.href, order)
+      })
+      result.navLinks = data.navLinks.length
+    }
+
+    if (data.profile) {
+      db.prepare(`
+        INSERT OR REPLACE INTO profile (
+          id, name, role, location, email, phone, site, resume, tagline, intro,
+          hero_cta1_label, hero_cta1_href, hero_cta2_label, hero_cta2_href
+        ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        data.profile.name ?? '',
+        data.profile.role ?? '',
+        data.profile.location ?? '',
+        data.profile.email ?? '',
+        data.profile.phone ?? '',
+        data.profile.site ?? '',
+        data.profile.resume ?? '',
+        data.profile.tagline ?? '',
+        data.profile.intro ?? '',
+        data.profile.heroCta1Label ?? '',
+        data.profile.heroCta1Href ?? '',
+        data.profile.heroCta2Label ?? '',
+        data.profile.heroCta2Href ?? '',
+      )
+      result.profile = true
+    }
+
+    if (Array.isArray(data.experiences)) {
+      db.exec('DELETE FROM experiences;')
+      const insert = db.prepare(`
+        INSERT INTO experiences (id, company, role, period, place, points, order_index)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `)
+      data.experiences.forEach((exp, index) => {
+        const id = exp.id || `exp-${Date.now()}-${index}`
+        const order = typeof exp.order_index === 'number' ? exp.order_index : index
+        const points = Array.isArray(exp.points) ? exp.points : []
+        insert.run(id, exp.company, exp.role, exp.period, exp.place, JSON.stringify(points), order)
+      })
+      result.experiences = data.experiences.length
+    }
+
+    if (Array.isArray(data.projects)) {
+      db.exec('DELETE FROM projects;')
+      const insert = db.prepare(`
+        INSERT INTO projects (id, name, year, blurb, stack, live_url, github_url, order_index)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+      data.projects.forEach((proj, index) => {
+        const id = proj.id || `proj-${Date.now()}-${index}`
+        const order = typeof proj.order_index === 'number' ? proj.order_index : index
+        const stack = Array.isArray(proj.stack) ? proj.stack : []
+        insert.run(
+          id,
+          proj.name,
+          proj.year,
+          proj.blurb,
+          JSON.stringify(stack),
+          proj.liveUrl || '',
+          proj.githubUrl || '',
+          order,
+        )
+      })
+      result.projects = data.projects.length
+    }
+
+    if (Array.isArray(data.skillGroups)) {
+      db.exec('DELETE FROM skill_groups;')
+      const insert = db.prepare('INSERT INTO skill_groups (id, title, items, order_index) VALUES (?, ?, ?, ?)')
+      data.skillGroups.forEach((sg, index) => {
+        const id = sg.id || `sg-${Date.now()}-${index}`
+        const order = typeof sg.order_index === 'number' ? sg.order_index : index
+        const items = Array.isArray(sg.items) ? sg.items : []
+        insert.run(id, sg.title, JSON.stringify(items), order)
+      })
+      result.skillGroups = data.skillGroups.length
+    }
+
+    if (Array.isArray(data.certifications)) {
+      db.exec('DELETE FROM certifications;')
+      const insert = db.prepare(
+        'INSERT INTO certifications (id, name, issuer, year, url, order_index) VALUES (?, ?, ?, ?, ?, ?)',
+      )
+      data.certifications.forEach((c, index) => {
+        const id = c.id || `cert-${Date.now()}-${index}`
+        const order = typeof c.order_index === 'number' ? c.order_index : index
+        insert.run(id, c.name, c.issuer, c.year, c.url || '', order)
+      })
+      result.certifications = data.certifications.length
+    }
+
+    if (Array.isArray(data.education)) {
+      db.exec('DELETE FROM education;')
+      const insert = db.prepare(
+        'INSERT INTO education (id, school, detail, period, score, order_index) VALUES (?, ?, ?, ?, ?, ?)',
+      )
+      data.education.forEach((edu, index) => {
+        const id = edu.id || `edu-${Date.now()}-${index}`
+        const order = typeof edu.order_index === 'number' ? edu.order_index : index
+        insert.run(id, edu.school, edu.detail, edu.period, edu.score, order)
+      })
+      result.education = data.education.length
+    }
+
+    if (data.studio) {
+      db.prepare(`
+        INSERT OR REPLACE INTO studio_section (id, eyebrow, title, photo_url, photo_alt, photo_caption, paragraphs)
+        VALUES (1, ?, ?, ?, ?, ?, ?)
+      `).run(
+        data.studio.eyebrow ?? '',
+        data.studio.title ?? '',
+        data.studio.photoUrl ?? '',
+        data.studio.photoAlt ?? '',
+        data.studio.photoCaption ?? '',
+        JSON.stringify(Array.isArray(data.studio.paragraphs) ? data.studio.paragraphs : []),
+      )
+      result.studio = true
+    }
+
+    if (data.contact) {
+      db.prepare(`
+        INSERT OR REPLACE INTO contact_section (id, eyebrow, heading_prefix, heading_highlight, email, phone)
+        VALUES (1, ?, ?, ?, ?, ?)
+      `).run(
+        data.contact.eyebrow ?? '',
+        data.contact.headingPrefix ?? '',
+        data.contact.headingHighlight ?? '',
+        data.contact.email ?? '',
+        data.contact.phone ?? '',
+      )
+      result.contact = true
+    }
+
+    if (Array.isArray(data.socialLinks)) {
+      db.exec('DELETE FROM social_links;')
+      const insert = db.prepare('INSERT INTO social_links (id, label, href, order_index) VALUES (?, ?, ?, ?)')
+      data.socialLinks.forEach((sl, index) => {
+        const id = sl.id || `soc-${Date.now()}-${index}`
+        const order = typeof sl.order_index === 'number' ? sl.order_index : index
+        insert.run(id, sl.label, sl.href, order)
+      })
+      result.socialLinks = data.socialLinks.length
+    }
+
+    if (data.footer) {
+      db.prepare('INSERT OR REPLACE INTO footer_settings (id, copyright, location) VALUES (1, ?, ?)').run(
+        data.footer.copyright ?? '',
+        data.footer.location ?? '',
+      )
+      result.footer = true
+    }
+
+    db.exec('COMMIT;')
+    return result
+  } catch (err) {
+    db.exec('ROLLBACK;')
+    throw err
+  }
+}
+

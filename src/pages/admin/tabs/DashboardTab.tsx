@@ -88,6 +88,16 @@ export default function DashboardTab({ siteData, onNavigateTab }: DashboardTabPr
               <span>Update Studio & Art</span>
               <span className="text-xs text-ink-faint">→</span>
             </button>
+            <button
+              onClick={() => onNavigateTab('backup-restore')}
+              className="flex items-center justify-between rounded-lg border border-vermillion/40 bg-vermillion/5 p-3 text-left text-sm font-medium text-vermillion transition-colors hover:border-vermillion hover:bg-vermillion/10 sm:col-span-2"
+            >
+              <span className="flex items-center gap-2">
+                <span>💾</span>
+                <span>Backup & Restore (ZIP Export)</span>
+              </span>
+              <span className="text-xs">→</span>
+            </button>
           </div>
         </div>
 

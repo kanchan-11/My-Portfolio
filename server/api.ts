@@ -6,8 +6,10 @@ import multer from 'multer'
 import path from 'node:path'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import { db, getSiteData } from './db.js'
+import { db, getSiteData, restoreSiteData } from './db.js'
 import { seedDatabase } from './seed.js'
+import type { SiteData } from './types.js'
+import AdmZip from 'adm-zip'
 
 export const apiRouter = Router()
 
@@ -579,3 +581,390 @@ apiRouter.post('/admin/reset-seed', requireAuth, (_req, res) => {
     res.status(500).json({ error: 'Failed to reset database' })
   }
 })
+
+/* ==========================================================================
+   BACKUP & RESTORE ENDPOINTS (Zip with page-specific JSONs)
+   ========================================================================== */
+
+function parseBackupPayload(filePath: string, originalName: string): {
+  payload: Partial<SiteData>
+  detectedFiles: string[]
+  counts: Record<string, number | boolean>
+} {
+  const ext = path.extname(originalName).toLowerCase()
+  const payload: Partial<SiteData> = {}
+  const detectedFiles: string[] = []
+
+  if (ext === '.zip') {
+    const zip = new AdmZip(filePath)
+    const entries = zip.getEntries()
+
+    for (const entry of entries) {
+      if (entry.isDirectory) continue
+      const filename = path.basename(entry.entryName).toLowerCase()
+      let contentStr = ''
+      try {
+        contentStr = entry.getData().toString('utf8')
+      } catch {
+        continue
+      }
+      if (!contentStr.trim()) continue
+
+      let parsed: any
+      try {
+        parsed = JSON.parse(contentStr)
+      } catch {
+        continue
+      }
+
+      detectedFiles.push(entry.entryName)
+
+      if (filename === 'home.json') {
+        payload.profile = parsed.profile || parsed
+      } else if (filename === 'work.json' || filename === 'experience.json' || filename === 'experiences.json') {
+        payload.experiences = Array.isArray(parsed.experiences)
+          ? parsed.experiences
+          : Array.isArray(parsed)
+            ? parsed
+            : payload.experiences
+      } else if (filename === 'projects.json') {
+        payload.projects = Array.isArray(parsed.projects)
+          ? parsed.projects
+          : Array.isArray(parsed)
+            ? parsed
+            : payload.projects
+      } else if (filename === 'skills.json' || filename === 'skill-groups.json') {
+        payload.skillGroups = Array.isArray(parsed.skillGroups)
+          ? parsed.skillGroups
+          : Array.isArray(parsed)
+            ? parsed
+            : payload.skillGroups
+      } else if (filename === 'certifications.json') {
+        payload.certifications = Array.isArray(parsed.certifications)
+          ? parsed.certifications
+          : Array.isArray(parsed)
+            ? parsed
+            : payload.certifications
+      } else if (filename === 'education.json') {
+        payload.education = Array.isArray(parsed.education)
+          ? parsed.education
+          : Array.isArray(parsed)
+            ? parsed
+            : payload.education
+      } else if (filename === 'studio.json') {
+        payload.studio = parsed.studio || parsed
+      } else if (filename === 'contact.json') {
+        if (parsed.contact) payload.contact = parsed.contact
+        else if (parsed.email || parsed.headingPrefix) payload.contact = parsed
+        if (Array.isArray(parsed.socialLinks)) payload.socialLinks = parsed.socialLinks
+      } else if (filename === 'social-links.json' || filename === 'socials.json') {
+        payload.socialLinks = Array.isArray(parsed.socialLinks)
+          ? parsed.socialLinks
+          : Array.isArray(parsed)
+            ? parsed
+            : payload.socialLinks
+      } else if (filename === 'navigation.json' || filename === 'header.json') {
+        if (parsed.header) payload.header = parsed.header
+        if (Array.isArray(parsed.navLinks)) payload.navLinks = parsed.navLinks
+      } else if (filename === 'nav-links.json') {
+        payload.navLinks = Array.isArray(parsed.navLinks)
+          ? parsed.navLinks
+          : Array.isArray(parsed)
+            ? parsed
+            : payload.navLinks
+      } else if (filename === 'footer.json') {
+        payload.footer = parsed.footer || parsed
+      } else if (filename === 'all-site-data.json' || filename === 'site-data.json' || filename === 'backup.json') {
+        if (parsed.header && !payload.header) payload.header = parsed.header
+        if (Array.isArray(parsed.navLinks) && !payload.navLinks) payload.navLinks = parsed.navLinks
+        if (parsed.profile && !payload.profile) payload.profile = parsed.profile
+        if (Array.isArray(parsed.experiences) && !payload.experiences) payload.experiences = parsed.experiences
+        if (Array.isArray(parsed.projects) && !payload.projects) payload.projects = parsed.projects
+        if (Array.isArray(parsed.skillGroups) && !payload.skillGroups) payload.skillGroups = parsed.skillGroups
+        if (Array.isArray(parsed.certifications) && !payload.certifications)
+          payload.certifications = parsed.certifications
+        if (Array.isArray(parsed.education) && !payload.education) payload.education = parsed.education
+        if (parsed.studio && !payload.studio) payload.studio = parsed.studio
+        if (parsed.contact && !payload.contact) payload.contact = parsed.contact
+        if (Array.isArray(parsed.socialLinks) && !payload.socialLinks) payload.socialLinks = parsed.socialLinks
+        if (parsed.footer && !payload.footer) payload.footer = parsed.footer
+      }
+    }
+  } else if (ext === '.json') {
+    detectedFiles.push(originalName)
+    const contentStr = fs.readFileSync(filePath, 'utf8')
+    const parsed = JSON.parse(contentStr)
+    const base = path.basename(originalName).toLowerCase()
+
+    if (base.includes('home') || base.includes('profile')) {
+      payload.profile = parsed.profile || parsed
+    } else if (base.includes('work') || base.includes('experience')) {
+      payload.experiences = Array.isArray(parsed.experiences)
+        ? parsed.experiences
+        : Array.isArray(parsed)
+          ? parsed
+          : []
+    } else if (base.includes('project')) {
+      payload.projects = Array.isArray(parsed.projects)
+        ? parsed.projects
+        : Array.isArray(parsed)
+          ? parsed
+          : []
+    } else if (base.includes('skill')) {
+      payload.skillGroups = Array.isArray(parsed.skillGroups)
+        ? parsed.skillGroups
+        : Array.isArray(parsed)
+          ? parsed
+          : []
+    } else if (base.includes('cert')) {
+      payload.certifications = Array.isArray(parsed.certifications)
+        ? parsed.certifications
+        : Array.isArray(parsed)
+          ? parsed
+          : []
+    } else if (base.includes('edu')) {
+      payload.education = Array.isArray(parsed.education)
+        ? parsed.education
+        : Array.isArray(parsed)
+          ? parsed
+          : []
+    } else if (base.includes('studio')) {
+      payload.studio = parsed.studio || parsed
+    } else if (base.includes('contact')) {
+      if (parsed.contact) payload.contact = parsed.contact
+      if (Array.isArray(parsed.socialLinks)) payload.socialLinks = parsed.socialLinks
+      if (!parsed.contact && (parsed.email || parsed.headingPrefix)) payload.contact = parsed
+    } else {
+      if (parsed.header) payload.header = parsed.header
+      if (Array.isArray(parsed.navLinks)) payload.navLinks = parsed.navLinks
+      if (parsed.profile) payload.profile = parsed.profile
+      if (Array.isArray(parsed.experiences)) payload.experiences = parsed.experiences
+      if (Array.isArray(parsed.projects)) payload.projects = parsed.projects
+      if (Array.isArray(parsed.skillGroups)) payload.skillGroups = parsed.skillGroups
+      if (Array.isArray(parsed.certifications)) payload.certifications = parsed.certifications
+      if (Array.isArray(parsed.education)) payload.education = parsed.education
+      if (parsed.studio) payload.studio = parsed.studio
+      if (parsed.contact) payload.contact = parsed.contact
+      if (Array.isArray(parsed.socialLinks)) payload.socialLinks = parsed.socialLinks
+      if (parsed.footer) payload.footer = parsed.footer
+    }
+  } else {
+    throw new Error('Unsupported file format. Please upload a .zip archive or .json file.')
+  }
+
+  const counts: Record<string, number | boolean> = {
+    header: Boolean(payload.header),
+    navLinks: payload.navLinks?.length ?? 0,
+    profile: Boolean(payload.profile),
+    experiences: payload.experiences?.length ?? 0,
+    projects: payload.projects?.length ?? 0,
+    skillGroups: payload.skillGroups?.length ?? 0,
+    certifications: payload.certifications?.length ?? 0,
+    education: payload.education?.length ?? 0,
+    studio: Boolean(payload.studio),
+    contact: Boolean(payload.contact),
+    socialLinks: payload.socialLinks?.length ?? 0,
+    footer: Boolean(payload.footer),
+  }
+
+  return { payload, detectedFiles, counts }
+}
+
+// 1. Download Backup as ZIP
+apiRouter.get('/admin/backup', requireAuth, (_req, res) => {
+  try {
+    const data = getSiteData()
+    const zip = new AdmZip()
+
+    // 1. home.json
+    zip.addFile(
+      'home.json',
+      Buffer.from(JSON.stringify({ profile: data.profile }, null, 2), 'utf8'),
+    )
+
+    // 2. work.json
+    zip.addFile(
+      'work.json',
+      Buffer.from(JSON.stringify({ experiences: data.experiences }, null, 2), 'utf8'),
+    )
+
+    // 3. projects.json
+    zip.addFile(
+      'projects.json',
+      Buffer.from(JSON.stringify({ projects: data.projects }, null, 2), 'utf8'),
+    )
+
+    // 4. skills.json
+    zip.addFile(
+      'skills.json',
+      Buffer.from(JSON.stringify({ skillGroups: data.skillGroups }, null, 2), 'utf8'),
+    )
+
+    // 5. certifications.json
+    zip.addFile(
+      'certifications.json',
+      Buffer.from(JSON.stringify({ certifications: data.certifications }, null, 2), 'utf8'),
+    )
+
+    // 6. education.json
+    zip.addFile(
+      'education.json',
+      Buffer.from(JSON.stringify({ education: data.education }, null, 2), 'utf8'),
+    )
+
+    // 7. studio.json
+    zip.addFile(
+      'studio.json',
+      Buffer.from(JSON.stringify({ studio: data.studio }, null, 2), 'utf8'),
+    )
+
+    // 8. contact.json
+    zip.addFile(
+      'contact.json',
+      Buffer.from(
+        JSON.stringify(
+          { contact: data.contact, socialLinks: data.socialLinks },
+          null,
+          2,
+        ),
+        'utf8',
+      ),
+    )
+
+    // 9. navigation.json
+    zip.addFile(
+      'navigation.json',
+      Buffer.from(
+        JSON.stringify(
+          { header: data.header, navLinks: data.navLinks },
+          null,
+          2,
+        ),
+        'utf8',
+      ),
+    )
+
+    // 10. footer.json
+    zip.addFile(
+      'footer.json',
+      Buffer.from(JSON.stringify({ footer: data.footer }, null, 2), 'utf8'),
+    )
+
+    // 11. all-site-data.json
+    zip.addFile(
+      'all-site-data.json',
+      Buffer.from(JSON.stringify(data, null, 2), 'utf8'),
+    )
+
+    // 12. manifest.json
+    const manifest = {
+      version: '1.0',
+      exportedAt: new Date().toISOString(),
+      generator: 'Portfolio CMS Backup Utility',
+      site: `${data.header.brandFirst} ${data.header.brandLast}`,
+      counts: {
+        experiences: data.experiences.length,
+        projects: data.projects.length,
+        skillGroups: data.skillGroups.length,
+        certifications: data.certifications.length,
+        education: data.education.length,
+        navLinks: data.navLinks.length,
+        socialLinks: data.socialLinks.length,
+      },
+      files: [
+        'home.json',
+        'work.json',
+        'projects.json',
+        'skills.json',
+        'certifications.json',
+        'education.json',
+        'studio.json',
+        'contact.json',
+        'navigation.json',
+        'footer.json',
+        'all-site-data.json',
+      ],
+    }
+    zip.addFile(
+      'manifest.json',
+      Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'),
+    )
+
+    const zipBuffer = zip.toBuffer()
+    const now = new Date()
+    const pad = (n: number) => String(n).padStart(2, '0')
+    const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`
+    const filename = `portfolio-backup-${dateStr}.zip`
+
+    res.set({
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Length': String(zipBuffer.length),
+    })
+    res.send(zipBuffer)
+  } catch (err: any) {
+    console.error('Error generating backup zip:', err)
+    res.status(500).json({ error: `Failed to create backup: ${err.message}` })
+  }
+})
+
+// 2. Preview Backup Contents Before Restoring
+apiRouter.post('/admin/restore/preview', requireAuth, upload.single('backup'), (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ error: 'No backup file uploaded' })
+    return
+  }
+
+  const filePath = req.file.path
+  try {
+    const { detectedFiles, counts } = parseBackupPayload(filePath, req.file.originalname)
+    res.json({
+      filename: req.file.originalname,
+      detectedFiles,
+      counts,
+      valid: detectedFiles.length > 0,
+    })
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Failed to inspect backup file' })
+  } finally {
+    if (fs.existsSync(filePath)) {
+      try {
+        fs.unlinkSync(filePath)
+      } catch {}
+    }
+  }
+})
+
+// 3. Restore Database from Uploaded Backup
+apiRouter.post('/admin/restore', requireAuth, upload.single('backup'), (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ error: 'No backup file uploaded' })
+    return
+  }
+
+  const filePath = req.file.path
+  try {
+    const { payload, detectedFiles } = parseBackupPayload(filePath, req.file.originalname)
+    if (detectedFiles.length === 0) {
+      res.status(400).json({ error: 'No recognized page JSON files were found in the uploaded backup' })
+      return
+    }
+
+    const restoreResult = restoreSiteData(payload)
+    res.json({
+      message: 'Portfolio successfully restored from backup',
+      detectedFiles,
+      result: restoreResult,
+    })
+  } catch (err: any) {
+    console.error('Error restoring backup:', err)
+    res.status(500).json({ error: `Restore failed: ${err.message}` })
+  } finally {
+    if (fs.existsSync(filePath)) {
+      try {
+        fs.unlinkSync(filePath)
+      } catch {}
+    }
+  }
+})
+
