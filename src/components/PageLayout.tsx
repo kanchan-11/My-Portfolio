@@ -9,7 +9,7 @@ interface PageLayoutProps {
 
 export default function PageLayout({ children }: PageLayoutProps) {
   return (
-    <div className="relative min-h-screen bg-paper text-ink selection:bg-vermillion selection:text-paper">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-paper text-ink selection:bg-vermillion selection:text-paper">
       {/* Interactive ink trail cursor canvas */}
       <InkPen />
 
@@ -17,7 +17,7 @@ export default function PageLayout({ children }: PageLayoutProps) {
       <Navbar />
 
       {/* Page Content */}
-      <div className="pt-20">
+      <div className="pt-20 w-full max-w-full overflow-x-clip">
         {children}
       </div>
 

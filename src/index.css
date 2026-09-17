@@ -38,6 +38,8 @@
    instead, and the page still scrolls by wheel, trackpad, keyboard and the nav. */
 html {
   scrollbar-width: none;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 html::-webkit-scrollbar {
@@ -51,6 +53,8 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  max-width: 100%;
+  position: relative;
 }
 
 /* A dip pen, nib pointing down-left, with the hotspot on the tip. Only where there

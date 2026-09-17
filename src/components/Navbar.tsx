@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import { useSiteData } from '../context/SiteDataContext'
 
 export default function Navbar() {
@@ -12,6 +14,48 @@ export default function Navbar() {
       : '/'
   )
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+
+  // GSAP Header Scroll-in & Reading Progress Animations
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // 1. Interactive reading progress hairline across all pages
+        gsap.fromTo(
+          '[data-header-progress]',
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+              start: 0,
+              end: 'max',
+              scrub: 0.3,
+            },
+          },
+        )
+
+        // 2. Condense navigation bar padding gently past 80px scroll
+        if (navRef.current) {
+          gsap.to(navRef.current, {
+            paddingTop: 10,
+            paddingBottom: 10,
+            duration: 0.3,
+            ease: 'ink',
+            scrollTrigger: {
+              start: 80,
+              end: 'max',
+              toggleActions: 'play none none reverse',
+            },
+          })
+        }
+      })
+    },
+    { scope: headerRef },
+  )
 
   useEffect(() => {
     const handleLocationChange = () => {
@@ -38,11 +82,27 @@ export default function Navbar() {
   const activeNorm = normalize(currentPath)
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-paper-edge/60 bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 sm:px-10 lg:px-16">
-        {/* Brand Logo */}
-        <a href="/" className="display-lg text-base whitespace-nowrap">
-          {header.brandFirst || 'Kanchan'}{' '}
+    <header
+      ref={headerRef}
+      className="fixed inset-x-0 top-0 z-40 w-full max-w-full overflow-x-clip border-b border-paper-edge/60 bg-paper/85 backdrop-blur-xl backdrop-saturate-150"
+    >
+      {/* GSAP Scroll-linked reading progress indicator */}
+      <div
+        data-header-progress
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-vermillion z-50"
+      />
+
+      <nav
+        ref={navRef}
+        className="mx-auto flex max-w-6xl w-full min-w-0 items-center justify-between gap-3 sm:gap-6 px-4 py-3.5 sm:px-10 sm:py-4 lg:px-16"
+      >
+        {/* Brand Logo with responsive text clipping prevention */}
+        <a
+          href="/"
+          className="display-lg text-sm sm:text-base whitespace-nowrap min-w-0 shrink flex items-baseline gap-1.5 transition-colors hover:text-vermillion"
+        >
+          <span>{header.brandFirst || 'Kanchan'}</span>
           <span className="hidden italic text-vermillion sm:inline">
             {header.brandLast === 'Agarwal' ? 'Agrawal' : (header.brandLast || 'Agrawal')}
           </span>
@@ -80,12 +140,12 @@ export default function Navbar() {
           })}
         </ul>
 
-        {/* Mobile Menu Button */}
-        <div className="flex items-center gap-3 md:hidden">
+        {/* Mobile Menu Action Cluster */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:hidden">
           {header.showCta && (
             <a
               href={header.ctaHref || '/draw'}
-              className="rounded-full border border-vermillion px-3 py-1 font-mono text-xs text-vermillion"
+              className="rounded-full border border-vermillion px-2.5 py-0.5 font-mono text-[11px] text-vermillion whitespace-nowrap sm:px-3 sm:py-1 sm:text-xs hover:bg-vermillion hover:text-paper transition-colors"
             >
               {header.ctaLabel || 'Draw'}
             </a>
@@ -93,7 +153,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="rounded-lg border border-paper-edge p-2 text-xs font-mono text-ink hover:text-vermillion"
+            className="rounded-lg border border-paper-edge p-1.5 font-mono text-xs text-ink hover:text-vermillion sm:p-2 cursor-pointer transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? '✕' : '☰'}
@@ -101,9 +161,9 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer Menu with guaranteed horizontal bounds */}
       {mobileMenuOpen && (
-        <div className="border-t border-paper-edge bg-paper/95 px-6 py-4 shadow-lg backdrop-blur-md md:hidden">
+        <div className="w-full max-w-full overflow-x-hidden border-t border-paper-edge bg-paper/95 px-6 py-4 shadow-lg backdrop-blur-md md:hidden">
           <ul className="space-y-3 font-mono text-xs uppercase tracking-wider">
             {navLinks.map((link) => {
               const linkNorm = normalize(link.href)

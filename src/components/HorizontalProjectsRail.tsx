@@ -99,6 +99,65 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
         )
       })
 
+      // Global header entrance for all viewports
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const rootEl = root.current
+        if (!rootEl) return
+
+        gsap.fromTo(
+          '[data-rail-badge]',
+          { opacity: 0, y: 12, scale: 0.9 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.5,
+            ease: 'back.out(1.7)',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: rootEl,
+              start: 'top 85%',
+              once: true,
+            },
+          },
+        )
+
+        gsap.fromTo(
+          '[data-rail-title]',
+          { opacity: 0, y: 22 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            ease: 'ink',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: rootEl,
+              start: 'top 85%',
+              once: true,
+            },
+          },
+        )
+
+        gsap.fromTo(
+          '[data-rail-hud]',
+          { opacity: 0, scale: 0.9, x: 20 },
+          {
+            opacity: 1,
+            scale: 1,
+            x: 0,
+            duration: 0.6,
+            ease: 'ink',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: rootEl,
+              start: 'top 80%',
+              once: true,
+            },
+          },
+        )
+      })
+
       // Mobile / Tablet vertical layout
       mm.add('(max-width: 1023px)', () => {
         gsap.utils.toArray<HTMLElement>('[data-project-card]').forEach((card) => {
@@ -127,7 +186,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
     <section
       ref={root}
       id="projects-gallery"
-      className="relative w-full border-t border-paper-edge bg-paper-deep/30 py-20 lg:py-0 lg:h-screen lg:min-h-[640px] lg:overflow-hidden"
+      className="relative w-full max-w-full overflow-x-clip border-t border-paper-edge bg-paper-deep/30 py-20 lg:py-0 lg:h-screen lg:min-h-[640px] lg:overflow-hidden"
     >
       {/* Top Reading Progress Bar */}
       <div className="absolute top-0 inset-x-0 h-0.5 bg-paper-edge/40 z-20 hidden lg:block">
@@ -143,17 +202,23 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
         {/* Rail Top Header & HUD */}
         <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 sm:px-10 lg:px-16 mb-8 lg:mb-0 shrink-0">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-paper px-3 py-1 font-mono text-[0.7rem] text-vermillion uppercase tracking-wider">
+            <div
+              data-rail-badge
+              className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-paper px-3 py-1 font-mono text-[0.7rem] text-vermillion uppercase tracking-wider shadow-xs"
+            >
               <span>03 / HORIZONTAL GALLERY</span>
               <span className="hidden sm:inline text-ink-faint">· Pinned Exhibition</span>
             </div>
-            <h2 className="display-lg mt-3 text-3xl sm:text-4xl lg:text-5xl">
+            <h2 data-rail-title className="display-lg mt-3 text-3xl sm:text-4xl lg:text-5xl">
               Featured Systems & Architecture
             </h2>
           </div>
 
           {/* Real-time Mandala Compass HUD (visible on desktop) */}
-          <div className="hidden lg:flex items-center gap-4 rounded-2xl border border-paper-edge/80 bg-paper/90 px-4 py-2 shadow-sm backdrop-blur-md">
+          <div
+            data-rail-hud
+            className="hidden lg:flex items-center gap-4 rounded-2xl border border-paper-edge/80 bg-paper/90 px-4 py-2 shadow-sm backdrop-blur-md"
+          >
             <div className="text-right">
               <p className="font-mono text-[0.65rem] tracking-widest text-ink-faint uppercase">
                 Rail Progress

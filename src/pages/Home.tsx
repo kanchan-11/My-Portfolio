@@ -508,7 +508,7 @@ export default function Home() {
 
   return (
     <PageLayout>
-      <div ref={root} className="relative">
+      <div ref={root} className="relative w-full max-w-full overflow-x-clip">
         {/* Background Geometric Mandala Watermark (Floating Orbit) */}
         <div className="pointer-events-none absolute -top-32 -right-32 z-0 hidden opacity-40 lg:block overflow-hidden">
           <MandalaWatermark ref={watermarkRef} size={580} innerOpacity={0.05} />
@@ -519,7 +519,7 @@ export default function Home() {
             ========================================================================= */}
         <section
           ref={heroRef}
-          className="relative flex min-h-[90vh] items-center px-6 pt-8 pb-16 sm:px-10 lg:px-16"
+          className="relative flex min-h-[90vh] w-full max-w-full overflow-x-clip items-center px-6 pt-8 pb-16 sm:px-10 lg:px-16"
         >
           <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
             <div data-hero-copy>

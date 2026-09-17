@@ -7,7 +7,8 @@ import StudioPage from './pages/StudioPage'
 import ContactPage from './pages/ContactPage'
 import Draw from './pages/Draw'
 import AdminPage from './pages/admin/AdminPage'
-import { SiteDataProvider } from './context/SiteDataContext'
+import { SiteDataProvider, useSiteData } from './context/SiteDataContext'
+import MandalaLoader from './components/MandalaLoader'
 
 /*
   Multi-Page Clean Path Routing:
@@ -107,7 +108,40 @@ export default function Root() {
 
   return (
     <SiteDataProvider>
-      {renderPage()}
+      <RootContent path={path} renderPage={renderPage} />
     </SiteDataProvider>
   )
 }
+
+function RootContent({
+  path,
+  renderPage,
+}: {
+  path: string
+  renderPage: () => React.ReactNode
+}) {
+  const { loading } = useSiteData()
+  const isAdmin = path.startsWith('/admin')
+  const [showLoader, setShowLoader] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const currentPath = window.location.pathname
+    const currentHash = window.location.hash
+    if (currentPath.startsWith('/admin') || currentHash.startsWith('#/admin')) {
+      return false
+    }
+    return true
+  })
+
+  return (
+    <>
+      {showLoader && !isAdmin && (
+        <MandalaLoader
+          isDataReady={!loading}
+          onComplete={() => setShowLoader(false)}
+        />
+      )}
+      {renderPage()}
+    </>
+  )
+}
+
