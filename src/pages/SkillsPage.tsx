@@ -50,7 +50,18 @@ export default function SkillsPage() {
       }
     }, 180)
 
-    return () => clearTimeout(timer)
+    // Automatically clear the focus glow after 5 seconds with a smooth fade
+    const autoClearTimer = setTimeout(() => {
+      setActiveCategory('')
+      if (typeof window !== 'undefined' && window.location.search.includes('category=')) {
+        window.history.replaceState(null, '', window.location.pathname)
+      }
+    }, 5000)
+
+    return () => {
+      clearTimeout(timer)
+      clearTimeout(autoClearTimer)
+    }
   }, [activeCategory])
 
   const handleSelectCategory = (slug: string) => {
@@ -377,16 +388,20 @@ export default function SkillsPage() {
                   key={group.id || group.title}
                   id={`skill-cat-${slug}`}
                   data-skill-card
-                  className={`relative rounded-3xl p-7 sm:p-8 transition-all duration-500 ${
+                  className={`group relative rounded-3xl p-7 sm:p-8 transition-all duration-500 ${
                     highlighted
                       ? 'border-2 border-vermillion bg-paper shadow-[0_0_40px_rgba(217,58,32,0.3)] ring-4 ring-vermillion/20 scale-[1.01]'
-                      : 'border border-paper-edge bg-paper/90 shadow-xs hover:border-vermillion/40 hover:shadow-md'
+                      : 'border-2 border-paper-edge bg-paper/90 shadow-xs hover:border-vermillion hover:shadow-[0_0_40px_rgba(217,58,32,0.28)] hover:ring-4 hover:ring-vermillion/20 hover:scale-[1.01]'
                   }`}
                 >
-                  {/* Highlighted indicator bar on left edge */}
-                  {highlighted && (
-                    <div className="absolute -left-1 top-6 bottom-6 w-2 rounded-full bg-vermillion shadow-[0_0_12px_rgba(217,58,32,0.7)]" />
-                  )}
+                  {/* Indicator bar on left edge for highlight and hover */}
+                  <div
+                    className={`absolute -left-1 top-6 bottom-6 w-2 rounded-full bg-vermillion transition-all duration-500 ${
+                      highlighted
+                        ? 'opacity-100 shadow-[0_0_12px_rgba(217,58,32,0.7)]'
+                        : 'opacity-0 group-hover:opacity-100 group-hover:shadow-[0_0_10px_rgba(217,58,32,0.5)]'
+                    }`}
+                  />
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper-edge pb-4">
                     <div className="flex items-center gap-3">
@@ -468,7 +483,7 @@ export default function SkillsPage() {
                 <div
                   key={cert.id || cert.name}
                   data-cert-card
-                  className="rounded-2xl border border-paper-edge bg-paper p-6 shadow-xs transition-all duration-300 hover:border-vermillion/40 hover:shadow-md hover:-translate-y-1 flex flex-col justify-between"
+                  className="rounded-2xl border-2 border-paper-edge bg-paper p-6 shadow-xs transition-all duration-500 hover:border-vermillion hover:shadow-[0_0_35px_rgba(217,58,32,0.25)] hover:ring-4 hover:ring-vermillion/20 hover:scale-[1.01] flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between text-xs font-mono text-ink-faint mb-3">
@@ -528,7 +543,7 @@ export default function SkillsPage() {
                 <div
                   key={item.id || item.school}
                   data-edu-card
-                  className="rounded-3xl border border-paper-edge bg-paper p-8 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-vermillion/30 hover:shadow-md"
+                  className="rounded-3xl border-2 border-paper-edge bg-paper p-8 shadow-xs transition-all duration-500 hover:border-vermillion hover:shadow-[0_0_35px_rgba(217,58,32,0.22)] hover:ring-4 hover:ring-vermillion/20 hover:scale-[1.005]"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-paper-edge/60 pb-4">
                     <div>
