@@ -10,52 +10,97 @@ import AdminPage from './pages/admin/AdminPage'
 import { SiteDataProvider } from './context/SiteDataContext'
 
 /*
-  Multi-Page Hash Routing:
-  - #/ or empty: Rethought Home Portal
-  - #/work: Career & Experience Timeline
-  - #/projects: Projects Showcase
-  - #/skills: Skills, Certifications & Education
-  - #/studio: Studio & Art Essay
-  - #/contact: Contact & Socials
-  - #/draw: Infinite Canvas Mandala Studio
-  - #/admin: WordPress-Style Content Management System
+  Multi-Page Clean Path Routing:
+  - / or empty: Rethought Home Portal
+  - /work: Career & Experience Timeline
+  - /projects: Projects Showcase
+  - /skills: Skills, Certifications & Education (supports ?category=<slug>)
+  - /studio: Studio & Art Essay
+  - /contact: Contact & Socials
+  - /draw: Infinite Canvas Mandala Studio
+  - /admin: Content Management System
 */
 
+const getPathFromLocation = () => {
+  // Gracefully migrate any legacy hash-based URLs (e.g. #/skills -> /skills)
+  if (typeof window !== 'undefined' && window.location.hash.startsWith('#/')) {
+    const cleanTarget = window.location.hash.slice(1) // e.g. /skills or /skills?category=languages
+    window.history.replaceState(null, '', cleanTarget)
+    return cleanTarget.split('?')[0].split('#')[0].replace(/\/$/, '') || '/'
+  }
+  return typeof window !== 'undefined'
+    ? window.location.pathname.replace(/\/$/, '') || '/'
+    : '/'
+}
+
 export default function Root() {
-  const [hash, setHash] = useState(() => window.location.hash || '#/')
+  const [path, setPath] = useState(getPathFromLocation)
+  const [, setSearch] = useState(() => (typeof window !== 'undefined' ? window.location.search : ''))
 
   useEffect(() => {
-    const handleHashChange = () => {
-      setHash(window.location.hash || '#/')
+    const handleLocationChange = () => {
+      setPath(getPathFromLocation())
+      setSearch(window.location.search)
     }
 
-    window.addEventListener('hashchange', handleHashChange)
-    window.addEventListener('popstate', handleHashChange)
+    // Intercept relative internal link clicks for seamless SPA navigation without hard page reload
+    const handleAnchorClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) {
+        return
+      }
+      const anchor = (e.target as HTMLElement).closest('a')
+      if (!anchor) return
+
+      const href = anchor.getAttribute('href')
+      if (!href) return
+
+      // Intercept local pathname links (e.g. /work, /skills, /skills?category=languages)
+      if (
+        href.startsWith('/') &&
+        !href.startsWith('//') &&
+        !href.startsWith('/api') &&
+        !href.startsWith('/uploads') &&
+        !anchor.hasAttribute('download') &&
+        anchor.getAttribute('target') !== '_blank'
+      ) {
+        e.preventDefault()
+        const currentFull = window.location.pathname + window.location.search + window.location.hash
+        if (currentFull !== href) {
+          window.history.pushState(null, '', href)
+          handleLocationChange()
+        }
+      }
+    }
+
+    window.addEventListener('popstate', handleLocationChange)
+    window.addEventListener('hashchange', handleLocationChange)
+    document.addEventListener('click', handleAnchorClick)
 
     return () => {
-      window.removeEventListener('hashchange', handleHashChange)
-      window.removeEventListener('popstate', handleHashChange)
+      window.removeEventListener('popstate', handleLocationChange)
+      window.removeEventListener('hashchange', handleLocationChange)
+      document.removeEventListener('click', handleAnchorClick)
     }
   }, [])
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    if (!window.location.search.includes('category=')) {
+      window.scrollTo(0, 0)
+    }
     document.body.style.overflow = ''
     document.body.style.height = ''
     document.documentElement.style.overflow = ''
     document.documentElement.style.height = ''
-  }, [hash])
+  }, [path])
 
   const renderPage = () => {
-    const clean = hash.replace(/\/$/, '') || '#/'
-
-    if (clean.startsWith('#/admin')) return <AdminPage />
-    if (clean.startsWith('#/draw')) return <Draw />
-    if (clean.startsWith('#/work')) return <WorkPage />
-    if (clean.startsWith('#/projects')) return <ProjectsPage />
-    if (clean.startsWith('#/skills')) return <SkillsPage />
-    if (clean.startsWith('#/studio')) return <StudioPage />
-    if (clean.startsWith('#/contact')) return <ContactPage />
+    if (path.startsWith('/admin')) return <AdminPage />
+    if (path.startsWith('/draw')) return <Draw />
+    if (path.startsWith('/work')) return <WorkPage />
+    if (path.startsWith('/projects')) return <ProjectsPage />
+    if (path.startsWith('/skills')) return <SkillsPage />
+    if (path.startsWith('/studio')) return <StudioPage />
+    if (path.startsWith('/contact')) return <ContactPage />
 
     return <Home />
   }

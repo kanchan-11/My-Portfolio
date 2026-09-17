@@ -138,10 +138,10 @@ body::before {
   font-weight: 500;
   white-space: nowrap;
   transition:
-    transform 140ms var(--ease-out-strong),
     background-color 180ms ease,
     color 180ms ease,
-    border-color 180ms ease;
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .btn:active {

@@ -14,7 +14,7 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-start justify-between gap-8 pb-8 border-b border-paper-edge/60">
           <div>
-            <a href="#/" className="display-lg text-lg">
+            <a href="/" className="display-lg text-lg">
               {siteData.header.brandFirst}{' '}
               <span className="italic text-vermillion">{siteData.header.brandLast}</span>
             </a>
@@ -33,7 +33,7 @@ export default function Footer() {
                 {link.label}
               </a>
             ))}
-            <a href="#/draw" className="transition-colors text-vermillion hover:underline">
+            <a href="/draw" className="transition-colors text-vermillion hover:underline">
               Draw Studio
             </a>
           </div>
@@ -45,7 +45,7 @@ export default function Footer() {
             <p>{footer.location || profile.location}</p>
             <span aria-hidden="true">·</span>
             <a
-              href="#/admin"
+              href="/admin"
               className="transition-colors duration-200 hover:text-vermillion"
               title="Content Management System Admin Panel"
             >

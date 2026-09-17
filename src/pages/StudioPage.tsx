@@ -67,18 +67,33 @@ export default function StudioPage() {
             '-=0.35',
           )
 
-        // 4. Decoupled Sketchbook Photo Parallax (outer container)
+        // 4. Decoupled Sketchbook Photo Parallax & Smooth Zoom
         gsap.fromTo(
           '[data-studio-parallax]',
           { yPercent: 4 },
           {
-            yPercent: -8,
+            yPercent: -4,
             ease: 'none',
             scrollTrigger: {
               trigger: '[data-studio-grid]',
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 0.8,
+              scrub: 1,
+            },
+          },
+        )
+
+        gsap.fromTo(
+          '[data-studio-photo]',
+          { scale: 1.08 },
+          {
+            scale: 1.0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '[data-studio-grid]',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.2,
             },
           },
         )
@@ -154,10 +169,10 @@ export default function StudioPage() {
 
             const handleMove = (e: MouseEvent) => {
               const rect = btn.getBoundingClientRect()
-              const x = (e.clientX - (rect.left + rect.width / 2)) * 0.28
-              const y = (e.clientY - (rect.top + rect.height / 2)) * 0.28
-              xTo(x)
-              yTo(y)
+              const rawX = (e.clientX - (rect.left + rect.width / 2)) * 0.08
+              const rawY = (e.clientY - (rect.top + rect.height / 2)) * 0.08
+              xTo(gsap.utils.clamp(-5, 5, rawX))
+              yTo(gsap.utils.clamp(-5, 5, rawY))
             }
 
             const handleLeave = () => {
@@ -230,9 +245,10 @@ export default function StudioPage() {
                 className="overflow-hidden rounded-2xl border border-paper-edge bg-paper shadow-2xl cursor-crosshair"
               >
                 <img
+                  data-studio-photo
                   src={studio.photoUrl || '/mandala-art2.png'}
                   alt={studio.photoAlt || 'Hand-drawn mandala artwork in sketchbook'}
-                  className="w-full object-cover block"
+                  className="w-full object-cover block will-change-transform"
                 />
               </div>
               <p className="mt-4 font-mono text-xs text-ink-soft text-center sm:text-left">
@@ -255,11 +271,11 @@ export default function StudioPage() {
                 <p className="mt-2 text-sm text-ink-soft">
                   Experience symmetrical mandala creation directly in your browser on an infinite vector ink canvas.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-4">
-                  <a href="#/draw" data-magnetic className="btn btn-solid text-xs transition-colors">
+                <div className="mt-6 flex flex-wrap gap-4 sm:gap-5">
+                  <a href="/draw" data-magnetic className="btn btn-solid text-xs transition-colors">
                     Launch Draw Studio Canvas ↗
                   </a>
-                  <a href="#/contact" data-magnetic className="btn btn-outline text-xs transition-colors">
+                  <a href="/contact" data-magnetic className="btn btn-outline text-xs transition-colors">
                     Say Hello →
                   </a>
                 </div>

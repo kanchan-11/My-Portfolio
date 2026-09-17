@@ -164,7 +164,7 @@ export function getSiteData(): SiteData {
         brandFirst: 'Kanchan',
         brandLast: 'Agrawal',
         ctaLabel: 'Draw',
-        ctaHref: '#/draw',
+        ctaHref: '/draw',
         showCta: true,
       }
 

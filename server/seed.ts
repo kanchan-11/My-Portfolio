@@ -31,17 +31,17 @@ export function seedDatabase(force = false) {
   // 1. Header
   db.prepare(`
     INSERT OR REPLACE INTO header_settings (id, brand_first, brand_last, cta_label, cta_href, show_cta)
-    VALUES (1, 'Kanchan', 'Agrawal', 'Draw', '#/draw', 1)
+    VALUES (1, 'Kanchan', 'Agrawal', 'Draw', '/draw', 1)
   `).run()
 
   // 2. Nav links
   const navLinks = [
-    { id: 'nav-0', label: 'Home', href: '#/', order_index: 0 },
-    { id: 'nav-1', label: 'Work', href: '#/work', order_index: 1 },
-    { id: 'nav-2', label: 'Projects', href: '#/projects', order_index: 2 },
-    { id: 'nav-3', label: 'Skills', href: '#/skills', order_index: 3 },
-    { id: 'nav-4', label: 'Studio', href: '#/studio', order_index: 4 },
-    { id: 'nav-5', label: 'Contact', href: '#/contact', order_index: 5 },
+    { id: 'nav-0', label: 'Home', href: '/', order_index: 0 },
+    { id: 'nav-1', label: 'Work', href: '/work', order_index: 1 },
+    { id: 'nav-2', label: 'Projects', href: '/projects', order_index: 2 },
+    { id: 'nav-3', label: 'Skills', href: '/skills', order_index: 3 },
+    { id: 'nav-4', label: 'Studio', href: '/studio', order_index: 4 },
+    { id: 'nav-5', label: 'Contact', href: '/contact', order_index: 5 },
   ]
   const insertNav = db.prepare('INSERT OR REPLACE INTO nav_links (id, label, href, order_index) VALUES (?, ?, ?, ?)')
   for (const link of navLinks) {
@@ -65,7 +65,7 @@ export function seedDatabase(force = false) {
       'I build the parts nobody sees — the APIs, the pipelines, the workflows that quietly move data at 3am.',
       'Two years of shipping cloud-integrated services at Adrosonic: Java and Spring Boot on one side, Azure Logic Apps and Function Apps on the other, held together by YAML pipelines I have opinions about. Off the clock I draw mandalas — hundreds of tiny repeated strokes that only look like a whole when you step back. It is the same instinct that makes me enjoy backend work.',
       'Explore Work',
-      '#/work',
+      '/work',
       'Download résumé',
       '/Kanchan-Agarwal-Resume.pdf'
     )

@@ -205,13 +205,13 @@ export default function HeaderNavTab({ siteData, token, onDataUpdated }: HeaderN
                 </div>
                 <div>
                   <label className="block font-mono text-xs tracking-wider text-ink-soft uppercase">
-                    Button Link (e.g. #/draw)
+                    Button Link (e.g. /draw)
                   </label>
                   <input
                     type="text"
                     value={ctaHref}
                     onChange={(e) => setCtaHref(e.target.value)}
-                    placeholder="#/draw"
+                    placeholder="/draw"
                     className="mt-1.5 w-full rounded-lg border border-paper-edge bg-paper px-4 py-2 text-sm text-ink focus:border-vermillion focus:outline-none"
                   />
                 </div>
@@ -353,7 +353,7 @@ export default function HeaderNavTab({ siteData, token, onDataUpdated }: HeaderN
               <input
                 type="text"
                 required
-                placeholder="Target URL / Anchor (e.g. #blog or https://...)"
+                placeholder="Target Path (e.g. /blog or https://...)"
                 value={newHref}
                 onChange={(e) => setNewHref(e.target.value)}
                 className="w-full rounded-lg border border-paper-edge bg-paper px-4 py-2 text-sm text-ink focus:border-vermillion focus:outline-none"

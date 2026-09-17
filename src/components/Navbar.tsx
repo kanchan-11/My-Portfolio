@@ -4,35 +4,44 @@ import { useSiteData } from '../context/SiteDataContext'
 export default function Navbar() {
   const { siteData } = useSiteData()
   const { header, navLinks } = siteData
-  const [currentHash, setCurrentHash] = useState(() => window.location.hash || '#/')
+  const [currentPath, setCurrentPath] = useState(() =>
+    typeof window !== 'undefined'
+      ? (window.location.hash.startsWith('#/')
+          ? window.location.hash.slice(1).split('?')[0]
+          : window.location.pathname)
+      : '/'
+  )
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
-    const handleHashChange = () => {
-      setCurrentHash(window.location.hash || '#/')
+    const handleLocationChange = () => {
+      const p = window.location.hash.startsWith('#/')
+        ? window.location.hash.slice(1).split('?')[0]
+        : window.location.pathname
+      setCurrentPath(p || '/')
       setMobileMenuOpen(false)
     }
 
-    window.addEventListener('hashchange', handleHashChange)
-    window.addEventListener('popstate', handleHashChange)
+    window.addEventListener('hashchange', handleLocationChange)
+    window.addEventListener('popstate', handleLocationChange)
     return () => {
-      window.removeEventListener('hashchange', handleHashChange)
-      window.removeEventListener('popstate', handleHashChange)
+      window.removeEventListener('hashchange', handleLocationChange)
+      window.removeEventListener('popstate', handleLocationChange)
     }
   }, [])
 
-  const normalize = (h: string) => {
-    if (!h || h === '#' || h === '#/') return '#/'
-    return h.replace(/\/$/, '')
+  const normalize = (p: string) => {
+    if (!p || p === '/' || p === '#/' || p === '#') return '/'
+    return p.replace(/^#/, '').split('?')[0].replace(/\/$/, '') || '/'
   }
 
-  const activeNorm = normalize(currentHash)
+  const activeNorm = normalize(currentPath)
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-paper-edge/60 bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 sm:px-10 lg:px-16">
         {/* Brand Logo */}
-        <a href="#/" className="display-lg text-base whitespace-nowrap">
+        <a href="/" className="display-lg text-base whitespace-nowrap">
           {header.brandFirst || 'Kanchan'}{' '}
           <span className="hidden italic text-vermillion sm:inline">
             {header.brandLast === 'Agarwal' ? 'Agrawal' : (header.brandLast || 'Agrawal')}
@@ -44,7 +53,7 @@ export default function Navbar() {
           {header.showCta && (
             <li>
               <a
-                href={header.ctaHref || '#/draw'}
+                href={header.ctaHref || '/draw'}
                 className="whitespace-nowrap rounded-full border border-vermillion px-3.5 py-1 text-vermillion transition-colors duration-200 hover:bg-vermillion hover:text-paper"
               >
                 {header.ctaLabel || 'Draw'}
@@ -75,7 +84,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3 md:hidden">
           {header.showCta && (
             <a
-              href={header.ctaHref || '#/draw'}
+              href={header.ctaHref || '/draw'}
               className="rounded-full border border-vermillion px-3 py-1 font-mono text-xs text-vermillion"
             >
               {header.ctaLabel || 'Draw'}

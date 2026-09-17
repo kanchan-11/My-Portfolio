@@ -226,7 +226,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
                   </div>
 
                   <a
-                    href="#/projects"
+                    href="/projects"
                     className="inline-flex items-center gap-1 font-mono text-xs font-medium text-vermillion hover:translate-x-1 transition-transform"
                   >
                     <span>Inspect Specs</span>
@@ -250,7 +250,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
               Explore the full repository of cloud workflows, database schemas, and microservice architectures.
             </p>
             <div className="mt-6">
-              <a href="#/projects" className="btn btn-solid text-xs inline-flex">
+              <a href="/projects" className="btn btn-solid text-xs inline-flex">
                 View All {projects.length} Projects →
               </a>
             </div>
@@ -264,7 +264,7 @@ export default function HorizontalProjectsRail({ projects }: HorizontalProjectsR
             Scroll vertically to traverse horizontal gallery
           </span>
           <a
-            href="#/projects"
+            href="/projects"
             className="text-ink transition-colors hover:text-vermillion uppercase tracking-wider"
           >
             All Projects Catalogue →

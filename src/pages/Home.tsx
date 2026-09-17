@@ -310,18 +310,34 @@ export default function Home() {
             },
           )
 
-          // Smooth gentle vertical parallax on outer container only (no scale conflict)
+          // Silky-smooth vertical parallax on outer container
           gsap.fromTo(
             '[data-studio-parallax]',
-            { yPercent: 6 },
+            { yPercent: 4 },
             {
-              yPercent: -6,
+              yPercent: -4,
               ease: 'none',
               scrollTrigger: {
                 trigger: studioRef.current,
                 start: 'top bottom',
                 end: 'bottom top',
-                scrub: 0.8,
+                scrub: 1,
+              },
+            },
+          )
+
+          // Smooth progressive zoom in / zoom out scrubbed across the section
+          gsap.fromTo(
+            '[data-studio-photo]',
+            { scale: 1.08 },
+            {
+              scale: 1.0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: studioRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1.2,
               },
             },
           )
@@ -447,10 +463,10 @@ export default function Home() {
 
             const handleMove = (e: MouseEvent) => {
               const rect = btn.getBoundingClientRect()
-              const x = (e.clientX - (rect.left + rect.width / 2)) * 0.28
-              const y = (e.clientY - (rect.top + rect.height / 2)) * 0.28
-              xTo(x)
-              yTo(y)
+              const rawX = (e.clientX - (rect.left + rect.width / 2)) * 0.08
+              const rawY = (e.clientY - (rect.top + rect.height / 2)) * 0.08
+              xTo(gsap.utils.clamp(-5, 5, rawX))
+              yTo(gsap.utils.clamp(-5, 5, rawY))
             }
 
             const handleLeave = () => {
@@ -533,8 +549,8 @@ export default function Home() {
               </p>
 
               {/* CTAs with active scale & magnetic cursor pull */}
-              <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-3.5">
-                <a href="#/work" data-magnetic className="btn btn-solid">
+              <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-4 sm:gap-5">
+                <a href="/work" data-magnetic className="btn btn-solid">
                   Explore Career & Roles
                 </a>
                 <a href="#projects-gallery" data-magnetic className="btn btn-outline">
@@ -735,7 +751,7 @@ export default function Home() {
                   <h2 className="display-lg mt-2 text-3xl sm:text-4xl">Where the code runs today</h2>
                 </div>
                 <a
-                  href="#/work"
+                  href="/work"
                   data-magnetic
                   className="font-mono text-xs uppercase tracking-wider text-ink transition-colors hover:text-vermillion inline-flex items-center gap-1.5"
                 >
@@ -802,7 +818,7 @@ export default function Home() {
                   <span className="font-mono text-xs text-ink-faint">
                     Technologies: Java, Spring Boot, Azure Logic Apps, CI/CD YAML, Bicep
                   </span>
-                  <a href="#/work" data-magnetic className="btn btn-outline py-2 px-5 text-xs">
+                  <a href="/work" data-magnetic className="btn btn-outline py-2 px-5 text-xs">
                     Inspect Career Timeline →
                   </a>
                 </div>
@@ -850,7 +866,7 @@ export default function Home() {
                 <h2 className="display-lg mt-2 text-3xl sm:text-4xl">What I reach for</h2>
               </div>
               <a
-                href="#/skills"
+                href="/skills"
                 data-magnetic
                 className="font-mono text-xs uppercase tracking-wider text-ink transition-colors hover:text-vermillion"
               >
@@ -859,33 +875,46 @@ export default function Home() {
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {skillGroups.map((group) => (
-                <div
-                  key={group.id || group.title}
-                  data-skill-group
-                  className="group rounded-2xl border border-paper-edge bg-paper p-6 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-vermillion/40 hover:shadow-md"
-                >
-                  <div className="flex items-center justify-between border-b border-paper-edge pb-3">
-                    <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-vermillion">
-                      {group.title}
-                    </h3>
-                    <span className="h-1.5 w-1.5 rounded-full bg-paper-edge group-hover:bg-vermillion transition-colors" />
-                  </div>
-                  <ul className="mt-4 space-y-2">
-                    {group.items.slice(0, 5).map((item) => (
-                      <li key={item} className="text-sm text-ink-soft flex items-center gap-2.5">
-                        <span data-skill-bullet className="h-1.5 w-1.5 rounded-full bg-ink-faint/60" />
-                        {item}
-                      </li>
-                    ))}
-                    {group.items.length > 5 && (
-                      <li className="font-mono text-xs text-ink-faint pt-1">
-                        + {group.items.length - 5} additional competencies
-                      </li>
-                    )}
-                  </ul>
-                </div>
-              ))}
+              {skillGroups.map((group) => {
+                const slug = group.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+                return (
+                  <a
+                    key={group.id || group.title}
+                    href={`/skills?category=${slug}`}
+                    data-skill-group
+                    title={`Explore ${group.title} details on Skills page`}
+                    className="group flex flex-col justify-between rounded-2xl border border-paper-edge bg-paper p-6 shadow-xs transition-[border-color,box-shadow,transform] duration-300 hover:border-vermillion/50 hover:shadow-md hover:-translate-y-1 block cursor-pointer"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between border-b border-paper-edge pb-3">
+                        <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-vermillion">
+                          {group.title}
+                        </h3>
+                        <span className="font-mono text-[0.65rem] text-ink-faint group-hover:text-vermillion group-hover:translate-x-0.5 transition-all">
+                          Explore →
+                        </span>
+                      </div>
+                      <ul className="mt-4 space-y-2">
+                        {group.items.slice(0, 5).map((item) => (
+                          <li key={item} className="text-sm text-ink-soft flex items-center gap-2.5">
+                            <span data-skill-bullet className="h-1.5 w-1.5 rounded-full bg-ink-faint/60 group-hover:bg-vermillion/80 transition-colors" />
+                            {item}
+                          </li>
+                        ))}
+                        {group.items.length > 5 && (
+                          <li className="font-mono text-xs text-ink-faint pt-1">
+                            + {group.items.length - 5} additional competencies
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                    <div className="mt-5 pt-3 border-t border-paper-edge/50 flex items-center justify-between font-mono text-[0.68rem] text-ink-faint group-hover:text-vermillion transition-colors">
+                      <span>Click to focus section</span>
+                      <span>↗</span>
+                    </div>
+                  </a>
+                )
+              })}
             </div>
           </div>
         </section>
@@ -928,9 +957,10 @@ export default function Home() {
                 className="overflow-hidden rounded-2xl border border-paper-edge shadow-2xl bg-paper cursor-crosshair"
               >
                 <img
+                  data-studio-photo
                   src={studio.photoUrl || '/mandala-art2.png'}
                   alt={studio.photoAlt || 'Mandala artwork sketchbook'}
-                  className="aspect-[3/4] w-full object-cover block"
+                  className="aspect-[3/4] w-full object-cover block will-change-transform"
                 />
               </div>
               <p className="eyebrow mt-3 text-xs text-center sm:text-left">
@@ -985,11 +1015,11 @@ export default function Home() {
                 </span>
               </div>
 
-              <div data-studio-actions className="mt-6 flex flex-wrap gap-4">
-                <a href="#/studio" data-magnetic className="btn btn-solid text-xs">
+              <div data-studio-actions className="mt-6 flex flex-wrap gap-4 sm:gap-5">
+                <a href="/studio" data-magnetic className="btn btn-solid text-xs">
                   Read Studio & Philosophy Essay →
                 </a>
-                <a href="#/draw" data-magnetic className="btn btn-outline text-xs">
+                <a href="/draw" data-magnetic className="btn btn-outline text-xs">
                   Open Draw Studio Canvas ↗
                 </a>
               </div>
@@ -1030,11 +1060,11 @@ export default function Home() {
               <span className="italic text-vermillion">Say hello.</span>
             </h2>
 
-            <div data-contact-buttons className="mt-9 flex flex-wrap justify-center gap-4">
+            <div data-contact-buttons className="mt-9 flex flex-wrap justify-center gap-4 sm:gap-5">
               <a href={`mailto:${profile.email}`} data-magnetic className="btn btn-solid text-sm">
                 {profile.email}
               </a>
-              <a href="#/contact" data-magnetic className="btn btn-outline text-sm">
+              <a href="/contact" data-magnetic className="btn btn-outline text-sm">
                 Contact Details & Socials →
               </a>
             </div>

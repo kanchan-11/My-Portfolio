@@ -16,21 +16,21 @@ const defaultSiteData: SiteData = {
     brandFirst: 'Kanchan',
     brandLast: 'Agrawal',
     ctaLabel: 'Draw',
-    ctaHref: '#/draw',
+    ctaHref: '/draw',
     showCta: true,
   },
   navLinks: [
-    { id: 'nav-0', label: 'Home', href: '#/', order_index: 0 },
-    { id: 'nav-1', label: 'Work', href: '#/work', order_index: 1 },
-    { id: 'nav-2', label: 'Projects', href: '#/projects', order_index: 2 },
-    { id: 'nav-3', label: 'Skills', href: '#/skills', order_index: 3 },
-    { id: 'nav-4', label: 'Studio', href: '#/studio', order_index: 4 },
-    { id: 'nav-5', label: 'Contact', href: '#/contact', order_index: 5 },
+    { id: 'nav-0', label: 'Home', href: '/', order_index: 0 },
+    { id: 'nav-1', label: 'Work', href: '/work', order_index: 1 },
+    { id: 'nav-2', label: 'Projects', href: '/projects', order_index: 2 },
+    { id: 'nav-3', label: 'Skills', href: '/skills', order_index: 3 },
+    { id: 'nav-4', label: 'Studio', href: '/studio', order_index: 4 },
+    { id: 'nav-5', label: 'Contact', href: '/contact', order_index: 5 },
   ],
   profile: {
     ...fallbackProfile,
     heroCta1Label: 'Explore Work',
-    heroCta1Href: '#/work',
+    heroCta1Href: '/work',
     heroCta2Label: 'Download résumé',
     heroCta2Href: fallbackProfile.resume,
   },
@@ -120,6 +120,18 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
         throw new Error(`Failed to fetch site data: ${res.statusText}`)
       }
       const data = await res.json()
+      if (data.navLinks) {
+        data.navLinks = data.navLinks.map((nl: any) => ({
+          ...nl,
+          href: nl.href ? nl.href.replace(/^#\//, '/') : '/',
+        }))
+      }
+      if (data.header?.ctaHref) {
+        data.header.ctaHref = data.header.ctaHref.replace(/^#\//, '/')
+      }
+      if (data.profile?.heroCta1Href) {
+        data.profile.heroCta1Href = data.profile.heroCta1Href.replace(/^#\//, '/')
+      }
       setSiteData(data)
       setError(null)
     } catch (err: any) {

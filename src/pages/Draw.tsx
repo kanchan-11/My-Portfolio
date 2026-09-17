@@ -461,7 +461,7 @@ export default function Draw() {
   return (
     <div className="flex h-dvh flex-col bg-paper">
       <header className="z-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-paper-edge bg-paper/80 px-4 py-3 backdrop-blur-xl sm:px-6">
-        <a href="#/" className="display-lg text-base whitespace-nowrap">
+        <a href="/" className="display-lg text-base whitespace-nowrap">
           ← <span className="italic text-vermillion">Mandala</span> studio
         </a>
 

@@ -170,10 +170,10 @@ export default function ProjectsPage() {
 
             const handleMove = (e: MouseEvent) => {
               const rect = btn.getBoundingClientRect()
-              const x = (e.clientX - (rect.left + rect.width / 2)) * 0.28
-              const y = (e.clientY - (rect.top + rect.height / 2)) * 0.28
-              xTo(x)
-              yTo(y)
+              const rawX = (e.clientX - (rect.left + rect.width / 2)) * 0.08
+              const rawY = (e.clientY - (rect.top + rect.height / 2)) * 0.08
+              xTo(gsap.utils.clamp(-5, 5, rawX))
+              yTo(gsap.utils.clamp(-5, 5, rawY))
             }
 
             const handleLeave = () => {
@@ -331,11 +331,11 @@ export default function ProjectsPage() {
             <p className="font-mono text-xs uppercase tracking-wider text-ink-soft">
               Explore Next
             </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-4">
-              <a href="#/skills" data-magnetic className="btn btn-solid text-xs">
+            <div className="mt-4 flex flex-wrap justify-center gap-4 sm:gap-5">
+              <a href="/skills" data-magnetic className="btn btn-solid text-xs">
                 View Skills & Certifications →
               </a>
-              <a href="#/studio" data-magnetic className="btn btn-outline text-xs">
+              <a href="/studio" data-magnetic className="btn btn-outline text-xs">
                 Visit Studio & Art →
               </a>
             </div>

@@ -27,11 +27,11 @@ export default function WorkPage() {
           <p className="mt-2 text-sm text-ink-soft">
             Check out the selected projects and architecture case studies.
           </p>
-          <div className="mt-6 flex justify-center gap-4">
-            <a href="#/projects" className="btn btn-solid text-xs">
+          <div className="mt-6 flex justify-center gap-4 sm:gap-5">
+            <a href="/projects" className="btn btn-solid text-xs">
               View Projects Portfolio →
             </a>
-            <a href="#/contact" className="btn btn-outline text-xs">
+            <a href="/contact" className="btn btn-outline text-xs">
               Get in Touch
             </a>
           </div>

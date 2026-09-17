@@ -93,10 +93,10 @@ export default function ContactPage() {
 
             const handleMove = (e: MouseEvent) => {
               const rect = btn.getBoundingClientRect()
-              const x = (e.clientX - (rect.left + rect.width / 2)) * 0.28
-              const y = (e.clientY - (rect.top + rect.height / 2)) * 0.28
-              xTo(x)
-              yTo(y)
+              const rawX = (e.clientX - (rect.left + rect.width / 2)) * 0.08
+              const rawY = (e.clientY - (rect.top + rect.height / 2)) * 0.08
+              xTo(gsap.utils.clamp(-5, 5, rawX))
+              yTo(gsap.utils.clamp(-5, 5, rawY))
             }
 
             const handleLeave = () => {
