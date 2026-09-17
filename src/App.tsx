@@ -211,7 +211,15 @@ export default function App() {
                 <p>{footer.location || profile.location}</p>
                 <span aria-hidden="true">·</span>
                 <a
-                  href="#/admin"
+                  href="/sitemap"
+                  className="transition-colors duration-200 hover:text-vermillion"
+                  title="Site Map & Page Directory"
+                >
+                  Sitemap
+                </a>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="/admin"
                   className="transition-colors duration-200 hover:text-vermillion"
                   title="Content Management System Admin Panel"
                 >

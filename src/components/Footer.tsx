@@ -36,6 +36,9 @@ export default function Footer() {
             <a href="/draw" className="transition-colors text-vermillion hover:underline">
               Draw Studio
             </a>
+            <a href="/sitemap" className="transition-colors hover:text-vermillion">
+              Sitemap
+            </a>
           </div>
         </div>
 
@@ -43,6 +46,14 @@ export default function Footer() {
           <p>{copyrightText}</p>
           <div className="flex items-center gap-4">
             <p>{footer.location || profile.location}</p>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/sitemap"
+              className="transition-colors duration-200 hover:text-vermillion"
+              title="Site Map & Page Directory"
+            >
+              Sitemap
+            </a>
             <span aria-hidden="true">·</span>
             <a
               href="/admin"

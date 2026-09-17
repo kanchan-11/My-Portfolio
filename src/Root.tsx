@@ -7,8 +7,10 @@ import StudioPage from './pages/StudioPage'
 import ContactPage from './pages/ContactPage'
 import Draw from './pages/Draw'
 import AdminPage from './pages/admin/AdminPage'
+import SitemapPage from './pages/SitemapPage'
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext'
 import MandalaLoader from './components/MandalaLoader'
+import { usePageSeo } from './lib/seo'
 
 /*
   Multi-Page Clean Path Routing:
@@ -19,6 +21,7 @@ import MandalaLoader from './components/MandalaLoader'
   - /studio: Studio & Art Essay
   - /contact: Contact & Socials
   - /draw: Infinite Canvas Mandala Studio
+  - /sitemap: Interactive HTML Sitemap & Directory
   - /admin: Content Management System
 */
 
@@ -102,6 +105,7 @@ export default function Root() {
     if (path.startsWith('/skills')) return <SkillsPage />
     if (path.startsWith('/studio')) return <StudioPage />
     if (path.startsWith('/contact')) return <ContactPage />
+    if (path.startsWith('/sitemap')) return <SitemapPage />
 
     return <Home />
   }
@@ -120,8 +124,11 @@ function RootContent({
   path: string
   renderPage: () => React.ReactNode
 }) {
-  const { loading } = useSiteData()
+  const { siteData, loading } = useSiteData()
   const isAdmin = path.startsWith('/admin')
+
+  // Automatically synchronize SEO metadata, document title, canonical link, and JSON-LD schema
+  usePageSeo(path, siteData)
   const [showLoader, setShowLoader] = useState(() => {
     if (typeof window === 'undefined') return false
     const currentPath = window.location.pathname

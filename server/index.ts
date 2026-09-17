@@ -28,6 +28,21 @@ app.use('/uploads', express.static(UPLOADS_DIR))
 // Mount API
 app.use('/api', apiRouter)
 
+// Direct SEO crawler endpoints
+app.get('/sitemap.xml', (_req, res) => {
+  const sitemapDist = path.resolve(process.cwd(), 'dist', 'sitemap.xml')
+  const sitemapPublic = path.resolve(process.cwd(), 'public', 'sitemap.xml')
+  const fileToServe = fs.existsSync(sitemapDist) ? sitemapDist : sitemapPublic
+  res.type('application/xml').sendFile(fileToServe)
+})
+
+app.get('/robots.txt', (_req, res) => {
+  const robotsDist = path.resolve(process.cwd(), 'dist', 'robots.txt')
+  const robotsPublic = path.resolve(process.cwd(), 'public', 'robots.txt')
+  const fileToServe = fs.existsSync(robotsDist) ? robotsDist : robotsPublic
+  res.type('text/plain').sendFile(fileToServe)
+})
+
 // In production, serve dist static files if they exist
 const DIST_DIR = path.resolve(process.cwd(), 'dist')
 if (fs.existsSync(DIST_DIR) && process.env.NODE_ENV === 'production') {
