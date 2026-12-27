@@ -9,7 +9,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "publish-content": "node scripts/publish-content.mjs"
+    "publish-content": "node scripts/publish-content.mjs",
+    "publish-live": "node scripts/publish-live.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

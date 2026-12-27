@@ -6,14 +6,10 @@ The admin dashboard and SQLite CMS run locally. GitHub Pages serves the static s
 
 ```bash
 npm run dev
-npm run publish-content
-git diff -- src/content/site-data.json
-git add src/content/site-data.json
-git commit -m "content: update portfolio"
-git push
+npm run publish-live
 ```
 
-The `publish-content` command reads only `/api/site-data`; it does not export admin users, passwords, uploads, or resume version-vault records. Pushing the snapshot triggers the GitHub Pages workflow.
+The `publish-live` command reads only `/api/site-data`, validates the production build, commits only `src/content/site-data.json`, and pushes it. It does not export admin users, passwords, uploads, or resume version-vault records. Pushing the snapshot triggers the GitHub Pages workflow. Keep the local server running while publishing.
 
 ## React + TypeScript + Vite
 
