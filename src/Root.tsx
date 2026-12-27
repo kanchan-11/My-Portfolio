@@ -11,6 +11,7 @@ import SitemapPage from './pages/SitemapPage'
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext'
 import MandalaLoader from './components/MandalaLoader'
 import { usePageSeo } from './lib/seo'
+import { SITE_BASE_PATH, stripSiteBasePath } from './lib/sitePath'
 
 /*
   Multi-Page Clean Path Routing:
@@ -33,7 +34,7 @@ const getPathFromLocation = () => {
     return cleanTarget.split('?')[0].split('#')[0].replace(/\/$/, '') || '/'
   }
   return typeof window !== 'undefined'
-    ? window.location.pathname.replace(/\/$/, '') || '/'
+    ? stripSiteBasePath(window.location.pathname).replace(/\/$/, '') || '/'
     : '/'
 }
 
@@ -68,9 +69,11 @@ export default function Root() {
         anchor.getAttribute('target') !== '_blank'
       ) {
         e.preventDefault()
+        const routePath = stripSiteBasePath(href)
+        const targetHref = `${SITE_BASE_PATH}${routePath === '/' ? '/' : routePath}`
         const currentFull = window.location.pathname + window.location.search + window.location.hash
-        if (currentFull !== href) {
-          window.history.pushState(null, '', href)
+        if (currentFull !== targetHref) {
+          window.history.pushState(null, '', targetHref)
           handleLocationChange()
         }
       }

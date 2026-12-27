@@ -10,6 +10,7 @@ import {
   certifications as fallbackCertifications,
   education as fallbackEducation,
 } from '../data'
+import { withSiteBasePath } from '../lib/sitePath'
 
 const defaultSiteData: SiteData = {
   header: {
@@ -29,10 +30,11 @@ const defaultSiteData: SiteData = {
   ],
   profile: {
     ...fallbackProfile,
+    resume: withSiteBasePath(fallbackProfile.resume),
     heroCta1Label: 'Explore Work',
     heroCta1Href: '/work',
     heroCta2Label: 'Download résumé',
-    heroCta2Href: fallbackProfile.resume,
+    heroCta2Href: withSiteBasePath(fallbackProfile.resume),
   },
   experiences: fallbackExperience.map((e, i) => ({
     id: `exp-${i}`,
@@ -65,7 +67,7 @@ const defaultSiteData: SiteData = {
   studio: {
     eyebrow: '04 — Studio',
     title: 'The other thing I do with a fine tip',
-    photoUrl: '/mandala-art2.png',
+    photoUrl: withSiteBasePath('/mandala-art2.png'),
     photoAlt: 'A hand-drawn mandala in black ink with red centres, filling a sketchbook page, with beaded strands hanging from the lower rim.',
     photoCaption: 'Sketchbook · ink on paper',
     paragraphs: [
