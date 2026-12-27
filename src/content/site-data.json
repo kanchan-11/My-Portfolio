@@ -187,13 +187,14 @@
       "title": "Languages",
       "items": [
         "Java",
-        "C#",
         "JavaScript",
+        "Typescript",
+        "HTML",
+        "CSS",
         "SQL",
         "Python",
         "PHP",
-        "HTML",
-        "CSS"
+        "C#"
       ],
       "order_index": 2
     },
