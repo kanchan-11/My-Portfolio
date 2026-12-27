@@ -81,13 +81,6 @@ export default function AdminPage({ path }: { path?: string }) {
   })
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
-  // Synchronize when path prop changes from parent router
-  useEffect(() => {
-    if (path) {
-      setActiveTab(getTabFromPath(path))
-    }
-  }, [path])
-
   // Synchronize on browser Back / Forward popstate
   useEffect(() => {
     const handlePopState = () => {
@@ -103,6 +96,12 @@ export default function AdminPage({ path }: { path?: string }) {
     if (typeof window !== 'undefined' && window.location.pathname !== targetUrl) {
       window.history.pushState(null, '', targetUrl)
     }
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('portfolio_admin_token')
+    localStorage.removeItem('portfolio_admin_user')
+    setToken(null)
   }
 
   useEffect(() => {
@@ -122,12 +121,6 @@ export default function AdminPage({ path }: { path?: string }) {
   const handleLoginSuccess = (newToken: string, user: string) => {
     setToken(newToken)
     setUsername(user)
-  }
-
-  const handleLogout = () => {
-    localStorage.removeItem('portfolio_admin_token')
-    localStorage.removeItem('portfolio_admin_user')
-    setToken(null)
   }
 
   if (!token) {
