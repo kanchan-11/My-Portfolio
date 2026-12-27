@@ -4,6 +4,7 @@ import { setTimeout as wait } from 'node:timers/promises'
 const publicSnapshot = 'src/content/site-data.json'
 const commitMessage = process.env.PUBLISH_COMMIT_MESSAGE || 'content: publish portfolio update'
 const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+const nodeCommand = process.execPath
 
 function run(command, args) {
   const result = spawnSync(command, args, { stdio: 'inherit' })
@@ -52,7 +53,7 @@ async function startCmsIfNeeded() {
 const temporaryServer = await startCmsIfNeeded()
 try {
   console.log('Exporting public content from the local CMS...')
-  run(npmCommand, ['run', 'publish-content'])
+  run(nodeCommand, ['scripts/publish-content.mjs'])
 
   const changedFiles = gitOutput(['status', '--porcelain'])
     .split(/\r?\n/)
@@ -73,7 +74,8 @@ try {
   }
 
   console.log('Validating the production build...')
-  run(npmCommand, ['run', 'build'])
+  run(nodeCommand, ['node_modules/typescript/bin/tsc', '-b'])
+  run(nodeCommand, ['node_modules/vite/bin/vite.js', 'build'])
   run('git', ['add', '--', publicSnapshot])
   run('git', ['diff', '--cached', '--check'])
   run('git', ['commit', '-m', commitMessage])
