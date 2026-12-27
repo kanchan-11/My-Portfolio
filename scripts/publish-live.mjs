@@ -6,7 +6,7 @@ const commitMessage = process.env.PUBLISH_COMMIT_MESSAGE || 'content: publish po
 const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
 function run(command, args) {
-  const result = spawnSync(command, args, { stdio: 'inherit', shell: process.platform === 'win32' })
+  const result = spawnSync(command, args, { stdio: 'inherit' })
   if (result.status !== 0) {
     process.exit(result.status || 1)
   }
