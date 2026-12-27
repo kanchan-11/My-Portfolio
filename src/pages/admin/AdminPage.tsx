@@ -13,9 +13,11 @@ import ContactTab from './tabs/ContactTab'
 import FooterTab from './tabs/FooterTab'
 import BackupRestoreTab from './tabs/BackupRestoreTab'
 import SettingsTab from './tabs/SettingsTab'
+import ResumeBuilderTab from './tabs/ResumeBuilderTab'
 
 type TabKey =
   | 'dashboard'
+  | 'resume-builder'
   | 'header'
   | 'profile'
   | 'experience'
@@ -36,6 +38,7 @@ interface TabItem {
 
 const TABS: TabItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: '📊' },
+  { id: 'resume-builder', label: 'Resume Builder (AI)', icon: '📄' },
   { id: 'header', label: 'Header & Nav', icon: '🏷️' },
   { id: 'profile', label: 'Hero & Profile', icon: '👤' },
   { id: 'experience', label: 'Experience (Work)', icon: '💼' },
@@ -49,7 +52,17 @@ const TABS: TabItem[] = [
   { id: 'settings', label: 'Settings & Security', icon: '⚙️' },
 ]
 
-export default function AdminPage() {
+const getTabFromPath = (pathname: string): TabKey => {
+  const clean = pathname.replace(/^\/+|\/+$/g, '')
+  const parts = clean.split('/')
+  if (parts[0] === 'admin' && parts[1]) {
+    const matched = TABS.find((t) => t.id === parts[1])
+    if (matched) return matched.id
+  }
+  return 'dashboard'
+}
+
+export default function AdminPage({ path }: { path?: string }) {
   const { siteData, refresh } = useSiteData()
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('portfolio_admin_token'))
   const [username, setUsername] = useState<string>(() => {
@@ -60,8 +73,37 @@ export default function AdminPage() {
       return 'admin'
     }
   })
-  const [activeTab, setActiveTab] = useState<TabKey>('dashboard')
+  const [activeTab, setActiveTab] = useState<TabKey>(() => {
+    if (typeof window !== 'undefined') {
+      return getTabFromPath(path || window.location.pathname)
+    }
+    return 'dashboard'
+  })
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+
+  // Synchronize when path prop changes from parent router
+  useEffect(() => {
+    if (path) {
+      setActiveTab(getTabFromPath(path))
+    }
+  }, [path])
+
+  // Synchronize on browser Back / Forward popstate
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveTab(getTabFromPath(window.location.pathname))
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  const navigateToTab = (tabId: TabKey) => {
+    setActiveTab(tabId)
+    const targetUrl = tabId === 'dashboard' ? '/admin' : `/admin/${tabId}`
+    if (typeof window !== 'undefined' && window.location.pathname !== targetUrl) {
+      window.history.pushState(null, '', targetUrl)
+    }
+  }
 
   useEffect(() => {
     if (!token) return
@@ -109,19 +151,24 @@ export default function AdminPage() {
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id
+            const href = tab.id === 'dashboard' ? '/admin' : `/admin/${tab.id}`
             return (
-              <button
+              <a
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                href={href}
+                onClick={(e) => {
+                  e.preventDefault()
+                  navigateToTab(tab.id)
+                }}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-ink text-paper shadow-sm'
+                    ? 'bg-ink text-paper shadow-sm font-semibold'
                     : 'text-ink-soft hover:bg-paper hover:text-ink'
                 }`}
               >
                 <span>{tab.icon}</span>
                 <span>{tab.label}</span>
-              </button>
+              </a>
             )
           })}
         </nav>
@@ -177,29 +224,37 @@ export default function AdminPage() {
         {mobileNavOpen && (
           <div className="border-b border-paper-edge bg-paper p-3 lg:hidden">
             <div className="grid grid-cols-2 gap-1.5">
-              {TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setActiveTab(tab.id)
-                    setMobileNavOpen(false)
-                  }}
-                  className={`flex items-center gap-2 rounded-lg p-2 text-xs font-medium ${
-                    activeTab === tab.id ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-paper-deep'
-                  }`}
-                >
-                  <span>{tab.icon}</span>
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              ))}
+              {TABS.map((tab) => {
+                const href = tab.id === 'dashboard' ? '/admin' : `/admin/${tab.id}`
+                return (
+                  <a
+                    key={tab.id}
+                    href={href}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      navigateToTab(tab.id)
+                      setMobileNavOpen(false)
+                    }}
+                    className={`flex items-center gap-2 rounded-lg p-2 text-xs font-medium ${
+                      activeTab === tab.id ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-paper-deep'
+                    }`}
+                  >
+                    <span>{tab.icon}</span>
+                    <span className="truncate">{tab.label}</span>
+                  </a>
+                )
+              })}
             </div>
           </div>
         )}
 
         {/* Tab Content View */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-8 max-w-5xl">
+        <main className={`flex-1 overflow-y-auto p-4 sm:p-8 ${activeTab === 'resume-builder' ? 'max-w-none w-full' : 'max-w-5xl'}`}>
           {activeTab === 'dashboard' && (
-            <DashboardTab siteData={siteData} onNavigateTab={(t) => setActiveTab(t as TabKey)} />
+            <DashboardTab siteData={siteData} onNavigateTab={(t) => navigateToTab(t as TabKey)} />
+          )}
+          {activeTab === 'resume-builder' && (
+            <ResumeBuilderTab siteData={siteData} token={token} />
           )}
           {activeTab === 'header' && (
             <HeaderNavTab siteData={siteData} token={token} onDataUpdated={refresh} />
@@ -235,7 +290,7 @@ export default function AdminPage() {
             <SettingsTab
               token={token}
               onDataUpdated={refresh}
-              onNavigateTab={(t) => setActiveTab(t as TabKey)}
+              onNavigateTab={(t) => navigateToTab(t as TabKey)}
             />
           )}
         </main>

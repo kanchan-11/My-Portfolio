@@ -98,7 +98,7 @@ export default function Root() {
   }, [path])
 
   const renderPage = () => {
-    if (path.startsWith('/admin')) return <AdminPage />
+    if (path.startsWith('/admin')) return <AdminPage path={path} />
     if (path.startsWith('/draw')) return <Draw />
     if (path.startsWith('/work')) return <WorkPage />
     if (path.startsWith('/projects')) return <ProjectsPage />

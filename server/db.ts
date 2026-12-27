@@ -15,6 +15,7 @@ import type {
   ContactSettings,
   SocialLink,
   FooterSettings,
+  ResumeVersionRecord,
 } from './types.js'
 
 const DB_DIR = path.resolve(process.cwd(), 'server', 'data')
@@ -146,6 +147,19 @@ export function initDb() {
       username TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS resume_versions (
+      id TEXT PRIMARY KEY,
+      version_tag TEXT NOT NULL,
+      target_role TEXT NOT NULL,
+      target_company TEXT NOT NULL,
+      job_description TEXT NOT NULL,
+      match_score INTEGER NOT NULL DEFAULT 0,
+      resume_data TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'draft',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
     );
   `)
 }
@@ -545,5 +559,133 @@ export function restoreSiteData(data: Partial<SiteData>): RestoreResult {
     db.exec('ROLLBACK;')
     throw err
   }
+}
+
+/* ==========================================================================
+   RESUME BUILDER & VERSION MINTING
+   ========================================================================== */
+
+export function getResumeVersions(): ResumeVersionRecord[] {
+  const rows = db.prepare('SELECT * FROM resume_versions ORDER BY created_at DESC').all() as any[]
+  return rows.map((r) => ({
+    id: r.id,
+    version_tag: r.version_tag,
+    target_role: r.target_role,
+    target_company: r.target_company,
+    job_description: r.job_description,
+    match_score: Number(r.match_score) || 0,
+    resume_data: typeof r.resume_data === 'string' ? JSON.parse(r.resume_data) : r.resume_data,
+    status: r.status as 'draft' | 'approved' | 'finalized',
+    created_at: r.created_at,
+    updated_at: r.updated_at,
+  }))
+}
+
+export function getResumeVersionById(id: string): ResumeVersionRecord | null {
+  const r = db.prepare('SELECT * FROM resume_versions WHERE id = ?').get(id) as any
+  if (!r) return null
+  return {
+    id: r.id,
+    version_tag: r.version_tag,
+    target_role: r.target_role,
+    target_company: r.target_company,
+    job_description: r.job_description,
+    match_score: Number(r.match_score) || 0,
+    resume_data: typeof r.resume_data === 'string' ? JSON.parse(r.resume_data) : r.resume_data,
+    status: r.status as 'draft' | 'approved' | 'finalized',
+    created_at: r.created_at,
+    updated_at: r.updated_at,
+  }
+}
+
+export function createResumeVersion(item: {
+  id?: string
+  version_tag: string
+  target_role: string
+  target_company: string
+  job_description: string
+  match_score?: number
+  resume_data: any
+  status?: 'draft' | 'approved' | 'finalized'
+}): ResumeVersionRecord {
+  const id = item.id || `res-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  const now = new Date().toISOString()
+  const status = item.status || 'draft'
+  const matchScore = typeof item.match_score === 'number' ? item.match_score : 0
+  const resumeDataStr = typeof item.resume_data === 'string' ? item.resume_data : JSON.stringify(item.resume_data)
+
+  db.prepare(`
+    INSERT INTO resume_versions (id, version_tag, target_role, target_company, job_description, match_score, resume_data, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id,
+    item.version_tag,
+    item.target_role,
+    item.target_company,
+    item.job_description,
+    matchScore,
+    resumeDataStr,
+    status,
+    now,
+    now,
+  )
+
+  return getResumeVersionById(id)!
+}
+
+export function updateResumeVersion(id: string, updates: Partial<ResumeVersionRecord>): ResumeVersionRecord | null {
+  const existing = getResumeVersionById(id)
+  if (!existing) return null
+
+  const now = new Date().toISOString()
+  const versionTag = updates.version_tag ?? existing.version_tag
+  const targetRole = updates.target_role ?? existing.target_role
+  const targetCompany = updates.target_company ?? existing.target_company
+  const jobDescription = updates.job_description ?? existing.job_description
+  const matchScore = typeof updates.match_score === 'number' ? updates.match_score : existing.match_score
+  const status = updates.status ?? existing.status
+  const resumeDataStr = updates.resume_data ? JSON.stringify(updates.resume_data) : JSON.stringify(existing.resume_data)
+
+  db.prepare(`
+    UPDATE resume_versions
+    SET version_tag = ?, target_role = ?, target_company = ?, job_description = ?, match_score = ?, resume_data = ?, status = ?, updated_at = ?
+    WHERE id = ?
+  `).run(
+    versionTag,
+    targetRole,
+    targetCompany,
+    jobDescription,
+    matchScore,
+    resumeDataStr,
+    status,
+    now,
+    id,
+  )
+
+  return getResumeVersionById(id)
+}
+
+export function deleteResumeVersion(id: string): boolean {
+  const res = db.prepare('DELETE FROM resume_versions WHERE id = ?').run(id)
+  return res.changes > 0
+}
+
+export function finalizeResumeVersion(id: string, versionTag?: string): ResumeVersionRecord | null {
+  const existing = getResumeVersionById(id)
+  if (!existing) return null
+
+  const now = new Date().toISOString()
+  let finalTag = versionTag || existing.version_tag
+  if (!finalTag.includes('(Finalized)') && !finalTag.includes('(Minted)')) {
+    finalTag = `${finalTag} (Finalized)`
+  }
+
+  db.prepare(`
+    UPDATE resume_versions
+    SET status = 'finalized', version_tag = ?, updated_at = ?
+    WHERE id = ?
+  `).run(finalTag, now, id)
+
+  return getResumeVersionById(id)
 }
 

@@ -6,7 +6,17 @@ import multer from 'multer'
 import path from 'node:path'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import { db, getSiteData, restoreSiteData } from './db.js'
+import {
+  db,
+  getSiteData,
+  restoreSiteData,
+  getResumeVersions,
+  getResumeVersionById,
+  createResumeVersion,
+  updateResumeVersion,
+  deleteResumeVersion,
+  finalizeResumeVersion,
+} from './db.js'
 import { seedDatabase } from './seed.js'
 import type { SiteData } from './types.js'
 import AdmZip from 'adm-zip'
@@ -64,6 +74,102 @@ apiRouter.get('/site-data', (_req, res) => {
   } catch (err: any) {
     console.error('Error fetching site data:', err)
     res.status(500).json({ error: 'Failed to fetch site data' })
+  }
+})
+
+/* ==========================================================================
+   RESUME BUILDER & VERSIONING ENDPOINTS (ADMIN ONLY)
+   ========================================================================== */
+
+apiRouter.get('/resumes', requireAuth, (_req, res) => {
+  try {
+    const resumes = getResumeVersions()
+    res.json(resumes)
+  } catch (err: any) {
+    console.error('Error fetching resumes:', err)
+    res.status(500).json({ error: 'Failed to fetch resume versions' })
+  }
+})
+
+apiRouter.get('/resumes/:id', requireAuth, (req, res) => {
+  try {
+    const resume = getResumeVersionById(req.params.id)
+    if (!resume) {
+      res.status(404).json({ error: 'Resume version not found' })
+      return
+    }
+    res.json(resume)
+  } catch (err: any) {
+    console.error('Error fetching resume version:', err)
+    res.status(500).json({ error: 'Failed to fetch resume version' })
+  }
+})
+
+apiRouter.post('/resumes', requireAuth, (req, res) => {
+  try {
+    const { version_tag, target_role, target_company, job_description, match_score, resume_data, status } = req.body
+    if (!target_role || !resume_data) {
+      res.status(400).json({ error: 'target_role and resume_data are required' })
+      return
+    }
+
+    const newVersion = createResumeVersion({
+      version_tag: version_tag || `v1.${Date.now().toString().slice(-4)} - ${target_role}`,
+      target_role,
+      target_company: target_company || 'General Application',
+      job_description: job_description || '',
+      match_score: typeof match_score === 'number' ? match_score : 0,
+      resume_data,
+      status: status || 'draft',
+    })
+
+    res.status(201).json(newVersion)
+  } catch (err: any) {
+    console.error('Error creating resume version:', err)
+    res.status(500).json({ error: 'Failed to save resume version' })
+  }
+})
+
+apiRouter.put('/resumes/:id', requireAuth, (req, res) => {
+  try {
+    const updated = updateResumeVersion(req.params.id, req.body)
+    if (!updated) {
+      res.status(404).json({ error: 'Resume version not found' })
+      return
+    }
+    res.json(updated)
+  } catch (err: any) {
+    console.error('Error updating resume version:', err)
+    res.status(500).json({ error: 'Failed to update resume version' })
+  }
+})
+
+apiRouter.delete('/resumes/:id', requireAuth, (req, res) => {
+  try {
+    const success = deleteResumeVersion(req.params.id)
+    if (!success) {
+      res.status(404).json({ error: 'Resume version not found' })
+      return
+    }
+    res.json({ success: true, message: 'Resume version deleted' })
+  } catch (err: any) {
+    console.error('Error deleting resume version:', err)
+    res.status(500).json({ error: 'Failed to delete resume version' })
+  }
+})
+
+apiRouter.post('/resumes/:id/finalize', requireAuth, (req, res) => {
+  try {
+    const { version_tag } = req.body || {}
+    const finalized = finalizeResumeVersion(req.params.id, version_tag)
+    if (!finalized) {
+      res.status(404).json({ error: 'Resume version not found' })
+      return
+    }
+    res.json(finalized)
+  } catch (err: any) {
+    console.error('Error finalizing resume version:', err)
+    res.status(500).json({ error: 'Failed to finalize resume version' })
   }
 })
 
