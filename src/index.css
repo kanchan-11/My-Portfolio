@@ -251,6 +251,15 @@ body::before {
     visibility: visible !important;
   }
 
+  /* The global chrome rule above also matches the resume's semantic header/footer. */
+  #resume-print-sheet header {
+    display: block !important;
+  }
+
+  #resume-print-sheet footer {
+    display: flex !important;
+  }
+
   /* Guarantee all URLs print with clickable hyperlink fidelity and clear styling */
   #resume-print-sheet a {
     color: #1d4ed8 !important;

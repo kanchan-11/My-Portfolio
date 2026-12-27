@@ -156,7 +156,6 @@ export function analyzeJobDescription(
   const companyName = targetCompany?.trim() || 'your engineering organization'
   const roleName = targetRole?.trim() || 'Backend & Cloud Engineer'
 
-  const focusSummary = detectedFocusAreas.slice(0, 2).join(' and ')
   const tailoredSummary = `Results-driven ${roleName} with 2+ years of production experience architecting scalable distributed systems, secure RESTful microservices, and enterprise cloud integration pipelines. Proven track record at Adrosonic IT Consultancy designing high-reliability Azure serverless workflows (Logic Apps & Function Apps), building robust Java Spring Boot and C#/.NET services, and engineering automated CI/CD YAML pipelines with Infrastructure-as-Code (Bicep). Deep technical foundation in data structures, OOP, and transactional relational data models. Eager to contribute high-throughput system architecture and cloud excellence to ${companyName}.`
 
   // Recommend Skill Re-ranking
