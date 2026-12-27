@@ -33,6 +33,7 @@ async function startCmsIfNeeded() {
   const server = spawn(npmCommand, ['run', 'server'], {
     stdio: 'ignore',
     windowsHide: true,
+    shell: process.platform === 'win32',
   })
 
   for (let attempt = 0; attempt < 30; attempt += 1) {
