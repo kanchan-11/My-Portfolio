@@ -151,17 +151,19 @@
   ],
   "skillGroups": [
     {
-      "id": "sg-1",
-      "title": "Languages",
+      "id": "sg-3",
+      "title": "Cloud & DevOps",
       "items": [
-        "Java",
-        "C#",
-        "JavaScript",
-        "SQL",
-        "Python",
-        "PHP",
-        "HTML",
-        "CSS"
+        "API Management",
+        "Azure Logic Apps",
+        "Azure Function Apps",
+        "App Service",
+        "Blob Storage",
+        "Bicep (IaC)",
+        "Docker",
+        "Azure DevOps",
+        "CI/CD (YAML)",
+        "Git"
       ],
       "order_index": 0
     },
@@ -181,18 +183,17 @@
       "order_index": 1
     },
     {
-      "id": "sg-3",
-      "title": "Cloud & DevOps",
+      "id": "sg-1",
+      "title": "Languages",
       "items": [
-        "Azure Logic Apps",
-        "Azure Function Apps",
-        "App Service",
-        "Blob Storage",
-        "Bicep (IaC)",
-        "Docker",
-        "Azure DevOps",
-        "CI/CD (YAML)",
-        "Git"
+        "Java",
+        "C#",
+        "JavaScript",
+        "SQL",
+        "Python",
+        "PHP",
+        "HTML",
+        "CSS"
       ],
       "order_index": 2
     },
