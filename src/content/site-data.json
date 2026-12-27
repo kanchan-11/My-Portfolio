@@ -1,0 +1,332 @@
+{
+  "header": {
+    "brandFirst": "Kanchan",
+    "brandLast": "Agarwal",
+    "ctaLabel": "Draw",
+    "ctaHref": "/draw",
+    "showCta": true
+  },
+  "navLinks": [
+    {
+      "id": "nav-0",
+      "label": "Home",
+      "href": "/",
+      "order_index": 0
+    },
+    {
+      "id": "nav-1",
+      "label": "Work",
+      "href": "/work",
+      "order_index": 1
+    },
+    {
+      "id": "nav-2",
+      "label": "Projects",
+      "href": "/projects",
+      "order_index": 2
+    },
+    {
+      "id": "nav-3",
+      "label": "Skills",
+      "href": "/skills",
+      "order_index": 3
+    },
+    {
+      "id": "nav-4",
+      "label": "Studio",
+      "href": "/studio",
+      "order_index": 4
+    },
+    {
+      "id": "nav-5",
+      "label": "Contact",
+      "href": "/contact",
+      "order_index": 5
+    }
+  ],
+  "profile": {
+    "name": "Kanchan Agarwal",
+    "role": "Backend & Cloud Engineer",
+    "location": "Lucknow, Uttar Pradesh, India",
+    "email": "agarwallkanchan29@gmail.com",
+    "phone": "",
+    "site": "https://www.kanchan.online",
+    "resume": "/Kanchan-Agarwal-Resume.pdf",
+    "tagline": "I build the parts nobody sees — the APIs, the pipelines, the workflows that quietly move data at 3am.",
+    "intro": "Two years of shipping cloud-integrated services at Adrosonic: Java and Spring Boot on one side, Azure Logic Apps and Function Apps on the other, held together by YAML pipelines I have opinions about. Off the clock I draw mandalas — hundreds of tiny repeated strokes that only look like a whole when you step back. It is the same instinct that makes me enjoy backend work.",
+    "heroCta1Label": "Explore Work",
+    "heroCta1Href": "/work",
+    "heroCta2Label": "Download résumé",
+    "heroCta2Href": "/Kanchan-Agarwal-Resume.pdf"
+  },
+  "experiences": [
+    {
+      "id": "exp-1",
+      "company": "Adrosonic IT Consultancy",
+      "role": "Software Engineer — Backend & Cloud",
+      "period": "Jul 2024 — Present",
+      "place": "Lucknow",
+      "points": [
+        "Design Azure Logic App and Function App integration workflows that move data between platforms, with transformation mapping and orchestrators keeping the flow accurate.",
+        "Build and maintain RESTful services in Java Spring Boot on a clean layered architecture, plus backend modules in C# / ASP.NET MVC with Entity Framework.",
+        "Ship responsive, multilingual sites across 4 WordPress instances — custom plugins and reusable templates that let non-technical teams run content without a developer.",
+        "Own the CI/CD: YAML pipelines on Azure DevOps for build, test and deploy across environments, with Bicep provisioning the infrastructure as version-controlled code."
+      ],
+      "order_index": 0
+    },
+    {
+      "id": "exp-2",
+      "company": "EshieldIT",
+      "role": "Web Development Analyst",
+      "period": "Apr 2023 — Nov 2023",
+      "place": "Remote",
+      "points": [
+        "Owned end-to-end SEO for a client WordPress site — technical and on-page audits with SEMrush, Ahrefs and Google Search Console.",
+        "Ran keyword research that set content strategy, then implemented the on-page fixes the audits surfaced."
+      ],
+      "order_index": 1
+    },
+    {
+      "id": "exp-3",
+      "company": "Coding Ninjas",
+      "role": "Campus Ambassador",
+      "period": "Jan 2022 — Aug 2022",
+      "place": "Lucknow",
+      "points": [
+        "Ran campus programmes and study groups around DSA for fellow students."
+      ],
+      "order_index": 2
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-1",
+      "name": "Social Media Platform",
+      "year": "2023",
+      "blurb": "A full social app: JWT auth and role-based access with Spring Security, a WebSocket messaging module for real-time chat, and a Dockerised deploy driven by YAML pipelines.",
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "React",
+        "MySQL",
+        "WebSockets",
+        "Docker",
+        "Azure"
+      ],
+      "liveUrl": "",
+      "githubUrl": "https://github.com/",
+      "order_index": 0
+    },
+    {
+      "id": "proj-2",
+      "name": "Breast Cancer Detection",
+      "year": "2024",
+      "blurb": "Spring Boot REST APIs wrapping a Python logistic-regression model, so a clinician-facing React frontend can request predictions without touching the ML layer.",
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "React",
+        "Python",
+        "MySQL"
+      ],
+      "liveUrl": "",
+      "githubUrl": "https://github.com/",
+      "order_index": 1
+    },
+    {
+      "id": "proj-3",
+      "name": "E-Commerce Platform",
+      "year": "2026",
+      "blurb": "Product management, cart and checkout built end to end on ASP.NET MVC over SQL Server — the whole order lifecycle, not just the happy path.",
+      "stack": [
+        "C#",
+        ".NET",
+        "ASP.NET MVC",
+        "SQL Server"
+      ],
+      "liveUrl": "",
+      "githubUrl": "https://github.com/",
+      "order_index": 2
+    }
+  ],
+  "skillGroups": [
+    {
+      "id": "sg-1",
+      "title": "Languages",
+      "items": [
+        "Java",
+        "C#",
+        "JavaScript",
+        "SQL",
+        "Python",
+        "PHP",
+        "HTML",
+        "CSS"
+      ],
+      "order_index": 0
+    },
+    {
+      "id": "sg-2",
+      "title": "Frameworks",
+      "items": [
+        "Spring Boot",
+        "Spring MVC",
+        "Spring Security",
+        "Spring Data JPA",
+        "REST APIs",
+        "ASP.NET MVC / Core",
+        "Entity Framework",
+        "React"
+      ],
+      "order_index": 1
+    },
+    {
+      "id": "sg-3",
+      "title": "Cloud & DevOps",
+      "items": [
+        "Azure Logic Apps",
+        "Azure Function Apps",
+        "App Service",
+        "Blob Storage",
+        "Bicep (IaC)",
+        "Docker",
+        "Azure DevOps",
+        "CI/CD (YAML)",
+        "Git"
+      ],
+      "order_index": 2
+    },
+    {
+      "id": "sg-4",
+      "title": "Foundations",
+      "items": [
+        "OOP",
+        "Data Structures & Algorithms",
+        "Microservices",
+        "Layered Architecture",
+        "RESTful Design",
+        "Agile / Scrum",
+        "MySQL",
+        "SQL Server"
+      ],
+      "order_index": 3
+    }
+  ],
+  "certifications": [
+    {
+      "id": "cert-1",
+      "name": "Java Spring Framework, Spring Boot & Spring AI",
+      "issuer": "Udemy",
+      "year": "2025",
+      "url": "",
+      "order_index": 0
+    },
+    {
+      "id": "cert-2",
+      "name": ".NET Core MVC — The Complete Guide",
+      "issuer": "Udemy",
+      "year": "2026",
+      "url": "",
+      "order_index": 1
+    },
+    {
+      "id": "cert-3",
+      "name": "C# Classes, Interfaces & OOP",
+      "issuer": "Udemy",
+      "year": "2025",
+      "url": "",
+      "order_index": 2
+    },
+    {
+      "id": "cert-4",
+      "name": "Azure Serverless Functions & Logic Apps",
+      "issuer": "Udemy",
+      "year": "2025",
+      "url": "",
+      "order_index": 3
+    },
+    {
+      "id": "cert-5",
+      "name": "Microsoft Certified: Azure Fundamentals",
+      "issuer": "Microsoft",
+      "year": "",
+      "url": "",
+      "order_index": 4
+    },
+    {
+      "id": "cert-6",
+      "name": "Data Structures & Algorithms with Java",
+      "issuer": "Coding Ninjas",
+      "year": "2022",
+      "url": "",
+      "order_index": 5
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-1",
+      "school": "Shri Ramswaroop Memorial College of Engineering & Management, AKTU",
+      "detail": "B.Tech, Computer Science & Engineering",
+      "period": "2020 — 2024",
+      "score": "CGPA 8.3",
+      "order_index": 0
+    },
+    {
+      "id": "edu-2",
+      "school": "St. Paul's College",
+      "detail": "Intermediate — PCM + Computer Science",
+      "period": "2019 — 2020",
+      "score": "91%",
+      "order_index": 1
+    }
+  ],
+  "studio": {
+    "eyebrow": "04 — Studio",
+    "title": "The other thing I do with a fine tip",
+    "photoUrl": "/mandala-art2.png",
+    "photoAlt": "A hand-drawn mandala in black ink with red centres, filling a sketchbook page, with beaded strands hanging from the lower rim.",
+    "photoCaption": "Sketchbook · ink on paper",
+    "paragraphs": [
+      "A mandala is thousands of small marks that have to agree with each other. No single stroke is interesting. Skip one and the ring is wrong four hours later, and you cannot undo ink.",
+      "That is roughly the job description for backend work. Nobody opens an app to admire a service layer. They notice the one place the data went missing. So I build the same way I draw — outside in, one ring finished before the next is started, patient about the parts that will never be looked at.",
+      "Two years in, that has meant Spring Boot services, Azure Logic App workflows and YAML pipelines I have opinions about — and a sketchbook that keeps filling up anyway."
+    ]
+  },
+  "contact": {
+    "eyebrow": "05 — Contact",
+    "headingPrefix": "Open to backend and full-stack roles.",
+    "headingHighlight": "Say hello.",
+    "email": "agarwallkanchan29@gmail.com",
+    "phone": ""
+  },
+  "socialLinks": [
+    {
+      "id": "soc-1",
+      "label": "GitHub",
+      "href": "https://github.com/",
+      "order_index": 0
+    },
+    {
+      "id": "soc-2",
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/kanchan-agarwal29",
+      "order_index": 1
+    },
+    {
+      "id": "soc-3",
+      "label": "LeetCode",
+      "href": "https://leetcode.com/",
+      "order_index": 2
+    },
+    {
+      "id": "soc-4",
+      "label": "Email",
+      "href": "mailto:agarwallkanchan29@gmail.com",
+      "order_index": 3
+    }
+  ],
+  "footer": {
+    "copyright": "© {year} Kanchan Agrawal",
+    "location": "Lucknow, Uttar Pradesh, India"
+  }
+}

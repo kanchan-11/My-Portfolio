@@ -1,4 +1,21 @@
-# React + TypeScript + Vite
+# Kanchan Agrawal Portfolio
+
+## Local admin publishing
+
+The admin dashboard and SQLite CMS run locally. GitHub Pages serves the static site, so publish approved public content by running the local server and exporting its public data snapshot:
+
+```bash
+npm run dev
+npm run publish-content
+git diff -- src/content/site-data.json
+git add src/content/site-data.json
+git commit -m "content: update portfolio"
+git push
+```
+
+The `publish-content` command reads only `/api/site-data`; it does not export admin users, passwords, uploads, or resume version-vault records. Pushing the snapshot triggers the GitHub Pages workflow.
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

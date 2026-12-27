@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import type { ReactNode } from 'react'
 import type { SiteData } from '../types/content'
+import publishedSiteData from '../content/site-data.json'
 import {
   profile as fallbackProfile,
   links as fallbackLinks,
@@ -12,7 +13,7 @@ import {
 } from '../data'
 import { withSiteBasePath } from '../lib/sitePath'
 
-const defaultSiteData: SiteData = {
+const fallbackSiteData: SiteData = {
   header: {
     brandFirst: 'Kanchan',
     brandLast: 'Agrawal',
@@ -92,6 +93,24 @@ const defaultSiteData: SiteData = {
   footer: {
     copyright: '© {year} Kanchan Agrawal',
     location: fallbackProfile.location,
+  },
+}
+
+const defaultSiteData: SiteData = {
+  ...fallbackSiteData,
+  ...publishedSiteData,
+  profile: {
+    ...fallbackSiteData.profile,
+    ...publishedSiteData.profile,
+    resume: withSiteBasePath(publishedSiteData.profile?.resume || fallbackSiteData.profile.resume),
+    heroCta2Href: withSiteBasePath(
+      publishedSiteData.profile?.heroCta2Href || publishedSiteData.profile?.resume || fallbackSiteData.profile.heroCta2Href,
+    ),
+  },
+  studio: {
+    ...fallbackSiteData.studio,
+    ...publishedSiteData.studio,
+    photoUrl: withSiteBasePath(publishedSiteData.studio?.photoUrl || fallbackSiteData.studio.photoUrl),
   },
 }
 
