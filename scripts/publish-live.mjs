@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 
 const publicSnapshot = 'src/content/site-data.json'
 const commitMessage = process.env.PUBLISH_COMMIT_MESSAGE || 'content: publish portfolio update'
+const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
 function run(command, args) {
   const result = spawnSync(command, args, { stdio: 'inherit', shell: process.platform === 'win32' })
@@ -20,7 +21,7 @@ function gitOutput(args) {
 }
 
 console.log('Exporting public content from the local CMS...')
-run('npm', ['run', 'publish-content'])
+run(npmCommand, ['run', 'publish-content'])
 
 const changedFiles = gitOutput(['status', '--porcelain'])
   .split(/\r?\n/)
@@ -41,7 +42,7 @@ if (!changedFiles.includes(publicSnapshot)) {
 }
 
 console.log('Validating the production build...')
-run('npm', ['run', 'build'])
+run(npmCommand, ['run', 'build'])
 run('git', ['add', '--', publicSnapshot])
 run('git', ['diff', '--cached', '--check'])
 run('git', ['commit', '-m', commitMessage])
