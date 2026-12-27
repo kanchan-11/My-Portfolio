@@ -16,7 +16,7 @@ function gitOutput(args) {
     process.stderr.write(result.stderr || '')
     process.exit(result.status || 1)
   }
-  return result.stdout.trim()
+  return result.stdout
 }
 
 console.log('Exporting public content from the local CMS...')
@@ -25,7 +25,7 @@ run('npm', ['run', 'publish-content'])
 const changedFiles = gitOutput(['status', '--porcelain'])
   .split(/\r?\n/)
   .filter(Boolean)
-  .map((line) => line.slice(3).split(' -> ').pop())
+  .map((line) => line.slice(2).trimStart().split(' -> ').pop())
 
 const unrelatedFiles = changedFiles.filter((file) => file !== publicSnapshot)
 if (unrelatedFiles.length > 0) {
