@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-const apiUrl = process.env.PORTFOLIO_API_URL || 'http://localhost:3001/api/site-data'
+const apiUrl = process.env.PORTFOLIO_API_URL || 'http://localhost:3137/api/site-data'
 const outputPath = path.resolve(process.cwd(), 'src', 'content', 'site-data.json')
 
 const response = await fetch(apiUrl)

@@ -24,7 +24,7 @@ function gitOutput(args) {
 
 async function startCmsIfNeeded() {
   try {
-    const response = await fetch('http://localhost:3001/api/site-data', { signal: AbortSignal.timeout(1000) })
+    const response = await fetch('http://localhost:3137/api/site-data', { signal: AbortSignal.timeout(1000) })
     if (response.ok) return null
   } catch {
     // The local CMS is not running yet; start it below.
@@ -39,7 +39,7 @@ async function startCmsIfNeeded() {
 
   for (let attempt = 0; attempt < 30; attempt += 1) {
     try {
-      const response = await fetch('http://localhost:3001/api/site-data', { signal: AbortSignal.timeout(1000) })
+      const response = await fetch('http://localhost:3137/api/site-data', { signal: AbortSignal.timeout(1000) })
       if (response.ok) return server
     } catch {
       await wait(500)
@@ -47,7 +47,7 @@ async function startCmsIfNeeded() {
   }
 
   server.kill()
-  throw new Error('The local CMS server did not become ready on http://localhost:3001')
+  throw new Error('The local CMS server did not become ready on http://localhost:3137')
 }
 
 const temporaryServer = await startCmsIfNeeded()

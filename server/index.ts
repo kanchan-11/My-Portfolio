@@ -7,7 +7,7 @@ import { seedDatabase } from './seed.ts'
 import { apiRouter } from './api.ts'
 
 const app = express()
-const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3001
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3137
 
 // Initialize and auto-seed database
 initDb()

@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -p \"[{name}]\" -n \"SERVER,CLIENT\" -c \"cyan,magenta\" \"node --experimental-strip-types server/index.ts\" \"vite --host\"",
+    "dev": "concurrently -k -p \"[{name}]\" -n \"SERVER,CLIENT\" -c \"cyan,magenta\" \"node scripts/dev-server.mjs\" \"vite --host\"",
     "server": "node --experimental-strip-types server/index.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
