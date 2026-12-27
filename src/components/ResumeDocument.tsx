@@ -15,7 +15,7 @@ export default function ResumeDocument({
 }: ResumeDocumentProps) {
   const theme = data.themeStyle || 'executive'
 
-  const handleTextChange = (field: keyof ResumeData, value: any) => {
+  const handleTextChange = <K extends keyof ResumeData>(field: K, value: ResumeData[K]) => {
     if (!editable || !onChange) return
     onChange({
       ...data,

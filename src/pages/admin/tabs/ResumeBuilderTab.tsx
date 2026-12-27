@@ -63,7 +63,9 @@ export default function ResumeBuilderTab({ siteData, token }: ResumeBuilderTabPr
     let localCache: ResumeVersionRecord[] = []
     try {
       localCache = JSON.parse(localStorage.getItem('portfolio_minted_resumes') || '[]')
-    } catch {}
+    } catch {
+      // Local cache is optional; continue with an empty cache.
+    }
 
     // Combine & deduplicate by id
     const map = new Map<string, ResumeVersionRecord>()
@@ -79,6 +81,7 @@ export default function ResumeBuilderTab({ siteData, token }: ResumeBuilderTabPr
   }, [token])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial version loading synchronizes external SQLite/local storage data.
     fetchVersions()
   }, [fetchVersions])
 
@@ -86,6 +89,7 @@ export default function ResumeBuilderTab({ siteData, token }: ResumeBuilderTabPr
   useEffect(() => {
     if (siteData && !currentVersionId) {
       const initial = createInitialResumeData(siteData)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- site data arrives asynchronously from the shared context.
       setResumeData(initial)
     }
   }, [siteData, currentVersionId])
@@ -178,13 +182,15 @@ export default function ResumeBuilderTab({ siteData, token }: ResumeBuilderTabPr
         const cached = JSON.parse(localStorage.getItem('portfolio_minted_resumes') || '[]')
         localStorage.setItem(
           'portfolio_minted_resumes',
-          JSON.stringify([saved, ...cached.filter((c: any) => c.id !== saved!.id)])
+          JSON.stringify([saved, ...cached.filter((c: ResumeVersionRecord) => c.id !== saved!.id)])
         )
-      } catch {}
+      } catch {
+        // Local cache is optional; the server save already succeeded.
+      }
 
       showToast('✓ Draft saved to Version Vault.')
-    } catch (err: any) {
-      showToast(`Saved locally: ${err.message}`)
+    } catch (err: unknown) {
+      showToast(`Saved locally: ${err instanceof Error ? err.message : 'unknown error'}`)
     } finally {
       setIsSaving(false)
     }
@@ -254,13 +260,15 @@ export default function ResumeBuilderTab({ siteData, token }: ResumeBuilderTabPr
         const cached = JSON.parse(localStorage.getItem('portfolio_minted_resumes') || '[]')
         localStorage.setItem(
           'portfolio_minted_resumes',
-          JSON.stringify([saved, ...cached.filter((c: any) => c.id !== saved!.id)])
+          JSON.stringify([saved, ...cached.filter((c: ResumeVersionRecord) => c.id !== saved!.id)])
         )
-      } catch {}
+      } catch {
+        // Local cache is optional; the server save already succeeded.
+      }
 
       showToast(`🎉 Version "${saved.version_tag}" minted & recorded in Vault!`)
-    } catch (err: any) {
-      showToast(`Version recorded: ${err.message}`)
+    } catch (err: unknown) {
+      showToast(`Version recorded: ${err instanceof Error ? err.message : 'unknown error'}`)
     } finally {
       // GUARANTEED: close modal
       setShowMintModal(false)
@@ -304,6 +312,7 @@ export default function ResumeBuilderTab({ siteData, token }: ResumeBuilderTabPr
     const safeRole = ver.target_role.replace(/[^a-zA-Z0-9_-]/g, '_')
     const safeCompany = ver.target_company.replace(/[^a-zA-Z0-9_-]/g, '_')
     const originalTitle = document.title
+    // eslint-disable-next-line react-hooks/immutability -- print uses the browser title as the PDF filename.
     document.title = `Kanchan_Agrawal_Resume_${safeRole}_${safeCompany}.pdf`
 
     showToast(`Preparing PDF export for "${ver.version_tag}"...`)
@@ -333,17 +342,19 @@ export default function ResumeBuilderTab({ siteData, token }: ResumeBuilderTabPr
         const cached = JSON.parse(localStorage.getItem('portfolio_minted_resumes') || '[]')
         localStorage.setItem(
           'portfolio_minted_resumes',
-          JSON.stringify(cached.filter((c: any) => c.id !== id))
+          JSON.stringify(cached.filter((c: ResumeVersionRecord) => c.id !== id))
         )
-      } catch {}
+      } catch {
+        // Local cache is optional; the server delete already succeeded.
+      }
 
       if (currentVersionId === id) {
         setCurrentVersionId(null)
         setStatus('draft')
       }
       showToast('Version record removed.')
-    } catch (err: any) {
-      showToast(`Delete failed: ${err.message}`)
+    } catch (err: unknown) {
+      showToast(`Delete failed: ${err instanceof Error ? err.message : 'unknown error'}`)
     }
   }
 

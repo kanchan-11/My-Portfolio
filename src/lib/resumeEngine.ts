@@ -445,17 +445,17 @@ export function checkLinkIntegrity(resume: ResumeData): {
   })
 
   return links.map((l) => {
-    let isValid = false
-    try {
-      if (l.url.startsWith('mailto:')) {
-        isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(l.url.replace('mailto:', ''))
-      } else {
+    const isValid = (() => {
+      try {
+        if (l.url.startsWith('mailto:')) {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(l.url.replace('mailto:', ''))
+        }
         const parsed = new URL(l.url)
-        isValid = Boolean(parsed.protocol && parsed.hostname)
+        return Boolean(parsed.protocol && parsed.hostname)
+      } catch {
+        return false
       }
-    } catch {
-      isValid = false
-    }
+    })()
 
     return {
       ...l,
