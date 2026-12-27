@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs'
-import { db, initDb } from './db.js'
+import { db, initDb } from './db.ts'
 
 export function seedDatabase(force = false) {
   initDb()

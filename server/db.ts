@@ -16,7 +16,7 @@ import type {
   SocialLink,
   FooterSettings,
   ResumeVersionRecord,
-} from './types.js'
+} from './types.ts'
 
 const DB_DIR = path.resolve(process.cwd(), 'server', 'data')
 if (!fs.existsSync(DB_DIR)) {

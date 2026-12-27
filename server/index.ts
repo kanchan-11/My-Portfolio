@@ -2,9 +2,9 @@ import express from 'express'
 import cors from 'cors'
 import path from 'node:path'
 import fs from 'node:fs'
-import { initDb } from './db.js'
-import { seedDatabase } from './seed.js'
-import { apiRouter } from './api.js'
+import { initDb } from './db.ts'
+import { seedDatabase } from './seed.ts'
+import { apiRouter } from './api.ts'
 
 const app = express()
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3001
@@ -52,8 +52,16 @@ if (fs.existsSync(DIST_DIR) && process.env.NODE_ENV === 'production') {
   })
 }
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`\n🚀 Portfolio CMS Server running at http://localhost:${PORT}`)
   console.log(`📦 SQLite database ready (server/data/portfolio.db)`)
   console.log(`📡 API endpoint: http://localhost:${PORT}/api/site-data\n`)
 })
+
+server.on('error', (error) => {
+  console.error('Portfolio CMS server error:', error)
+  process.exitCode = 1
+})
+
+process.once('SIGINT', () => server.close())
+process.once('SIGTERM', () => server.close())

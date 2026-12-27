@@ -16,9 +16,9 @@ import {
   updateResumeVersion,
   deleteResumeVersion,
   finalizeResumeVersion,
-} from './db.js'
-import { seedDatabase } from './seed.js'
-import type { SiteData } from './types.js'
+} from './db.ts'
+import { seedDatabase } from './seed.ts'
+import type { SiteData } from './types.ts'
 import AdmZip from 'adm-zip'
 
 export const apiRouter = Router()
